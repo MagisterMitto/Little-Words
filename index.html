@@ -115,6 +115,9 @@ a { color: inherit; }
 @keyframes march { to { stroke-dashoffset: -24; } }
 @keyframes twinkle { 0%,100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.3) rotate(20deg); } }
 @keyframes beat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.2); } 30% { transform: scale(1); } 45% { transform: scale(1.12); } }
+.emo { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; object-fit: contain; }
+.pic .emo, .cnt .emo { display: block; width: 1em; height: 1em; vertical-align: 0; }
+.start-pics .emo { display: inline-block; width: 1em; height: 1em; }
 .frames { display: flex; flex-direction: column; gap: 4px; }
 .frames .cnt { font-size: clamp(.8rem, 2.6vw, 1.1rem); padding: 4px; }
 .tile.talking .cnt span, .choice.right .cnt span { animation-duration: .4s; }
@@ -196,7 +199,7 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
 
 <div class="start" id="start" role="dialog" aria-modal="true" aria-labelledby="start-title">
   <div class="start-card">
-    <div class="start-pics" aria-hidden="true">🐼 🍎 🔢 🌈</div>
+    <div class="start-pics" aria-hidden="true" data-emo="🐼 🍎 🔢 🌈">🐼 🍎 🔢 🌈</div>
     <h2 id="start-title">Little Words<span class="han">小小词语</span></h2>
     <p class="start-langs"><span class="t-zh">一起学说话</span> · <span class="t-tw">來學台語</span> · <span class="t-en">Let's learn words</span> · <span class="t-ja">ことばであそぼう</span> · <span class="t-ko">말놀이 하자</span></p>
     <button class="chip play" id="play">▶ Play <span class="t-zh">开始</span></button>
@@ -233,17 +236,17 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
     <button class="chip" data-n="3" aria-pressed="true">3</button>
     <button class="chip" data-n="4" aria-pressed="false">4</button>
     <span class="label" style="margin-left:10px">Voice</span>
-    <button class="chip" data-voice="cute" aria-pressed="true">🐣 Cartoon</button>
-    <button class="chip" data-voice="normal" aria-pressed="false">🙂 Device voice</button>
+    <button class="chip" data-voice="cute" aria-pressed="true"><span data-emo="🐣">🐣</span> Cartoon</button>
+    <button class="chip" data-voice="normal" aria-pressed="false"><span data-emo="🙂">🙂</span> Device voice</button>
   </div>
-  <p class="parents"><b>For grown-ups:</b> turn the sound on and pick one or more languages at the top. Each card is spoken in every language you pick, in that order. Start in <b>Look</b> and tap pictures together, then switch to <b>Find it</b>. Start with 2 choices for younger players. <b>Cartoon</b> plays recorded voices for Chinese, English, Japanese and Korean, so they sound the same on every device. <b>台語</b> plays native-speaker recordings of each word, in a cute baby voice when Cartoon is on; questions are shown on screen and the word is spoken. <b>Device voice</b> uses your device's own speech; if a language stays silent there, add its voice in your device's speech settings.</p>
+  <p class="parents"><b>For grown-ups:</b> turn the sound on and pick one or more languages at the top. Each card is spoken in every language you pick, in that order. Start in <b>Look</b> and tap pictures together, then switch to <b>Find it</b>. Start with 2 choices for younger players. <b>Cartoon</b> plays recorded voices for Chinese, English, Japanese and Korean, so they sound the same on every device. <b>台語</b> plays native-speaker recordings of each word, in a cute baby voice when Cartoon is on; questions are shown on screen and the word is spoken. A few modern foods with no 台語 dictionary entry (pizza, hamburger, cheese, sandwich, blueberries, avocado) and race car are said in Taiwan Mandarin, as Taiwanese speakers usually do. <b>Device voice</b> uses your device's own speech; if a language stays silent there, add its voice in your device's speech settings.</p>
   <p class="parents">台語 text and recordings: <a href="https://sutian.moe.edu.tw/" target="_blank" rel="noopener">教育部《臺灣台語常用詞辭典》</a>, used under <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener">CC BY-ND 3.0 TW</a>.</p>
 </div>
 
 <script>
 /* ---------- languages ---------- */
 const LANGS = {
-  zh: { name:'中文', tts:'zh-CN', color:'var(--c-zh)',
+  zh: { name:'中文', tts:'zh-TW', color:'var(--c-zh)',
         where:w=>`${w}在哪里？`, which:w=>`哪个是${w}？`, retry:'再试试！',
         cheers:['真棒！','太好了！','对了！','好厉害！'],
         ui:{look:'看一看', find:'找一找', next:'下一个', again:'再听'} },
@@ -277,12 +280,12 @@ const TOPICS = [
     ['🐰','rabbit','小兔子','xiǎo tùzi','うさぎ','usagi','토끼','tokki','兔仔','thòo-á'],
     ['🐘','elephant','大象','dàxiàng','ぞう','zō','코끼리','kokkiri','象','tshiūnn'],
     ['🐵','monkey','猴子','hóuzi','さる','saru','원숭이','wonsungi','猴','kâu'],
-    ['🐼','panda','熊猫','xióngmāo','パンダ','panda','판다','panda','貓熊','niau-hîm'],
+    ['🐼','panda','猫熊','māoxióng','パンダ','panda','판다','panda','貓熊','niau-hîm'],
     ['🦁','lion','狮子','shīzi','ライオン','raion','사자','saja','獅','sai'],
     ['🐯','tiger','老虎','lǎohǔ','とら','tora','호랑이','horangi','虎','hóo'],
     ['🐻','bear','小熊','xiǎo xióng','くま','kuma','곰','gom','熊','hîm'],
     ['🦒','giraffe','长颈鹿','chángjǐnglù','きりん','kirin','기린','girin','長頷鹿','tn̂g-ām-lo̍k'],
-    ['🐄','cow','奶牛','nǎiniú','うし','ushi','소','so','牛','gû'],
+    ['🐄','cow','乳牛','rǔniú','うし','ushi','소','so','牛','gû'],
     ['🐷','pig','小猪','xiǎo zhū','ぶた','buta','돼지','dwaeji','豬','ti'],
     ['🐑','sheep','小羊','xiǎo yáng','ひつじ','hitsuji','양','yang','羊','iûnn'],
     ['🐴','horse','小马','xiǎo mǎ','うま','uma','말','mal','馬','bé'],
@@ -296,27 +299,27 @@ const TOPICS = [
     ['🍇','grapes','葡萄','pútao','ぶどう','budō','포도','podo','葡萄','phû-tô'],
     ['🍉','watermelon','西瓜','xīguā','すいか','suika','수박','subak','西瓜','si-kue'],
     ['🍓','strawberry','草莓','cǎoméi','いちご','ichigo','딸기','ttalgi','草莓','tsháu-m̂'],
-    ['🍊','orange','橙子','chéngzi','オレンジ','orenji','오렌지','orenji','柑仔','kam-á'],
+    ['🍊','orange','柳橙','liǔchéng','オレンジ','orenji','오렌지','orenji','柑仔','kam-á'],
     ['🍐','pear','梨子','lízi','なし','nashi','배','bae','梨仔','lâi-á'],
     ['🍑','peach','桃子','táozi','もも','momo','복숭아','boksunga','桃仔','thô-á'],
     ['🍒','cherries','樱桃','yīngtáo','さくらんぼ','sakuranbo','체리','cheri','櫻桃','ing-thô'],
-    ['🍍','pineapple','菠萝','bōluó','パイナップル','painappuru','파인애플','painaepeul','王梨','ông-lâi'],
+    ['🍍','pineapple','凤梨','fènglí','パイナップル','painappuru','파인애플','painaepeul','王梨','ông-lâi'],
     ['🥭','mango','芒果','mángguǒ','マンゴー','mangō','망고','manggo','檨仔','suāinn-á'],
-    ['🥝','kiwi','猕猴桃','míhóutáo','キウイ','kiui','키위','kiwi','奇異果','kî-ī-kó'],
+    ['🥝','kiwi','奇异果','qíyìguǒ','キウイ','kiui','키위','kiwi','奇異果','kî-ī-kó'],
     ['🍋','lemon','柠檬','níngméng','レモン','remon','레몬','remon','檸檬','lê-bóng'],
     ['🍈','melon','哈密瓜','hāmìguā','メロン','meron','멜론','mellon','香瓜','hiunn-kue'],
     ['🥥','coconut','椰子','yēzi','ココナッツ','kokonattsu','코코넛','kokoneot','椰子','iâ-tsí'],
     ['🫐','blueberries','蓝莓','lánméi','ブルーベリー','burūberī','블루베리','beulluberi','藍莓','nâ-m̂'],
     ['🍏','green apple','青苹果','qīng píngguǒ','あおりんご','aoringo','청사과','cheongsagwa','青蘋果','tshenn-phông-kó'],
-    ['🥑','avocado','牛油果','niúyóuguǒ','アボカド','abokado','아보카도','abokado','酪梨','lo̍k-lâi']]},
+    ['🥑','avocado','酪梨','làolí','アボカド','abokado','아보카도','abokado','酪梨','lo̍k-lâi']]},
   { id:'veg', icon:'🥕', name:{en:'Vegetables',zh:'蔬菜',ja:'やさい',ko:'채소',tw:'菜蔬'}, rows:[
-    ['🥕','carrot','胡萝卜','húluóbo','にんじん','ninjin','당근','danggeun','紅菜頭','âng-tshài-thâu'],
-    ['🥦','broccoli','西兰花','xīlánhuā','ブロッコリー','burokkorī','브로콜리','beurokolli','青花菜','tshenn-hue-tshài'],
+    ['🥕','carrot','红萝卜','hóng luóbo','にんじん','ninjin','당근','danggeun','紅菜頭','âng-tshài-thâu'],
+    ['🥦','broccoli','花椰菜','huāyēcài','ブロッコリー','burokkorī','브로콜리','beurokolli','青花菜','tshenn-hue-tshài'],
     ['🌽','corn','玉米','yùmǐ','とうもろこし','tōmorokoshi','옥수수','oksusu','番麥','huan-be̍h'],
-    ['🍅','tomato','西红柿','xīhóngshì','トマト','tomato','토마토','tomato','柑仔蜜','kam-á-bi̍t'],
+    ['🍅','tomato','番茄','fānqié','トマト','tomato','토마토','tomato','柑仔蜜','kam-á-bi̍t'],
     ['🥔','potato','马铃薯','mǎlíngshǔ','じゃがいも','jagaimo','감자','gamja','馬鈴薯','má-lîng-tsî'],
     ['🍆','eggplant','茄子','qiézi','なす','nasu','가지','gaji','茄','kiô'],
-    ['🥒','cucumber','黄瓜','huángguā','きゅうり','kyūri','오이','oi','刺瓜仔','tshì-kue-á'],
+    ['🥒','cucumber','小黄瓜','xiǎo huángguā','きゅうり','kyūri','오이','oi','刺瓜仔','tshì-kue-á'],
     ['🌶️','chili','辣椒','làjiāo','とうがらし','tōgarashi','고추','gochu','番薑仔','huan-kiunn-á'],
     ['🫑','green pepper','青椒','qīngjiāo','ピーマン','pīman','피망','pimang','大同仔','tāi-tông-á'],
     ['🧅','onion','洋葱','yángcōng','たまねぎ','tamanegi','양파','yangpa','蔥頭','tshang-thâu'],
@@ -324,8 +327,8 @@ const TOPICS = [
     ['🍄','mushroom','蘑菇','mógu','きのこ','kinoko','버섯','beoseot','香菇','hiunn-koo'],
     ['🥬','cabbage','白菜','báicài','はくさい','hakusai','배추','baechu','白菜','pe̍h-tshài'],
     ['🫛','peas','豌豆','wāndòu','えんどうまめ','endōmame','완두콩','wandukong','荷蘭豆','huê-liân-tāu'],
-    ['🍠','sweet potato','红薯','hóngshǔ','さつまいも','satsumaimo','고구마','goguma','番薯','han-tsî'],
-    ['🫚','ginger','生姜','shēngjiāng','しょうが','shōga','생강','saenggang','薑','kiunn'],
+    ['🍠','sweet potato','地瓜','dìguā','さつまいも','satsumaimo','고구마','goguma','番薯','han-tsî'],
+    ['🫚','ginger','老姜','lǎojiāng','しょうが','shōga','생강','saenggang','薑','kiunn'],
     ['🎃','pumpkin','南瓜','nánguā','かぼちゃ','kabocha','호박','hobak','金瓜','kim-kue'],
     ['🫘','beans','豆子','dòuzi','まめ','mame','콩','kong','豆仔','tāu-á'],
     ['🥜','peanuts','花生','huāshēng','ピーナッツ','pīnattsu','땅콩','ttangkong','塗豆','thôo-tāu'],
@@ -335,16 +338,16 @@ const TOPICS = [
     ['🍕','pizza','披萨','pīsà','ピザ','piza','피자','pija','披薩','phi-sat'],
     ['🍔','hamburger','汉堡','hànbǎo','ハンバーガー','hanbāgā','햄버거','haembeogeo','漢堡','hàn-pó'],
     ['🍟','french fries','薯条','shǔtiáo','ポテト','poteto','감자튀김','gamjatwigim','薯條','tsî-tiâu'],
-    ['🍚','rice','米饭','mǐfàn','ごはん','gohan','밥','bap','飯','pn̄g'],
+    ['🍚','rice','白饭','báifàn','ごはん','gohan','밥','bap','飯','pn̄g'],
     ['🍜','noodles','面条','miàntiáo','めん','men','국수','guksu','麵','mī'],
-    ['🥟','dumplings','饺子','jiǎozi','ぎょうざ','gyōza','만두','mandu','水餃','tsuí-kiáu'],
+    ['🥟','dumplings','水饺','shuǐjiǎo','ぎょうざ','gyōza','만두','mandu','水餃','tsuí-kiáu'],
     ['🥚','egg','鸡蛋','jīdàn','たまご','tamago','달걀','dalgyal','雞卵','ke-nn̄g'],
-    ['🧀','cheese','奶酪','nǎilào','チーズ','chīzu','치즈','chijeu','起司','khí-sù'],
+    ['🧀','cheese','起司','qǐsī','チーズ','chīzu','치즈','chijeu','起司','khí-sù'],
     ['🥛','milk','牛奶','niúnǎi','ぎゅうにゅう','gyūnyū','우유','uyu','牛奶','gû-ling'],
     ['🍦','ice cream','冰淇淋','bīngqílín','アイスクリーム','aisukurīmu','아이스크림','aiseukeurim','霜仔','sng-á'],
     ['🍰','cake','蛋糕','dàngāo','ケーキ','kēki','케이크','keikeu','雞卵糕','ke-nn̄g-ko'],
     ['🍪','cookie','饼干','bǐnggān','クッキー','kukkī','쿠키','kuki','餅乾','piánn-kuann'],
-    ['🍫','chocolate','巧克力','qiǎokèlì','チョコレート','chokorēto','초콜릿','chokollit','巧克力','khá-khik-li̍k'],
+    ['🍫','chocolate','巧克力','qiǎokèlì','チョコレート','chokorēto','초콜릿','chokollit','巧克力','tsioo-kóo-lè-tòo'],
     ['🍬','candy','糖果','tángguǒ','あめ','ame','사탕','satang','糖仔','thn̂g-á'],
     ['🥪','sandwich','三明治','sānmíngzhì','サンドイッチ','sandoitchi','샌드위치','saendeuwichi','三明治','sam-bîng-tī'],
     ['🍙','rice ball','饭团','fàntuán','おにぎり','onigiri','주먹밥','jumeokbap','飯丸','pn̄g-uân'],
@@ -353,38 +356,37 @@ const TOPICS = [
     ['🧃','juice','果汁','guǒzhī','ジュース','jūsu','주스','juseu','果汁','kó-tsiap']]},
   { id:'go', icon:'🚗', name:{en:'Things that go',zh:'交通',ja:'のりもの',ko:'탈것',tw:'交通'}, rows:[
     ['🚗','car','汽车','qìchē','くるま','kuruma','자동차','jadongcha','汽車','khì-tshia'],
-    ['🚌','bus','公交车','gōngjiāochē','バス','basu','버스','beoseu','公車','kong-tshia'],
+    ['🚌','bus','公车','gōngchē','バス','basu','버스','beoseu','公車','kong-tshia'],
     ['✈️','airplane','飞机','fēijī','ひこうき','hikōki','비행기','bihaenggi','飛行機','hue-lîng-ki'],
     ['⛵','sailboat','帆船','fānchuán','ヨット','yotto','요트','yoteu','帆船','phâng-tsûn'],
     ['🚂','train','火车','huǒchē','でんしゃ','densha','기차','gicha','火車','hué-tshia'],
-    ['🚲','bicycle','自行车','zìxíngchē','じてんしゃ','jitensha','자전거','jajeongeo','跤踏車','kha-ta̍h-tshia'],
+    ['🚲','bicycle','脚踏车','jiǎotàchē','じてんしゃ','jitensha','자전거','jajeongeo','跤踏車','kha-ta̍h-tshia'],
     ['🚒','fire truck','消防车','xiāofángchē','しょうぼうしゃ','shōbōsha','소방차','sobangcha','消防車','siau-hông-tshia'],
     ['🚀','rocket','火箭','huǒjiàn','ロケット','roketto','로켓','roket','火箭','hué-tsìnn'],
     ['🚓','police car','警车','jǐngchē','パトカー','patokā','경찰차','gyeongchalcha','警察車','kíng-tshat-tshia'],
     ['🚑','ambulance','救护车','jiùhùchē','きゅうきゅうしゃ','kyūkyūsha','구급차','gugeupcha','救護車','kiù-hōo-tshia'],
-    ['🚕','taxi','出租车','chūzūchē','タクシー','takushī','택시','taeksi','計程車','kè-thîng-tshia'],
+    ['🚕','taxi','计程车','jìchéngchē','タクシー','takushī','택시','taeksi','計程車','kè-thîng-tshia'],
     ['🚚','truck','卡车','kǎchē','トラック','torakku','트럭','teureok','貨車','huè-tshia'],
-    ['🏍️','motorcycle','摩托车','mótuōchē','バイク','baiku','오토바이','otobai','機車','ki-tshia'],
+    ['🏍️','motorcycle','机车','jīchē','バイク','baiku','오토바이','otobai','機車','ki-tshia'],
     ['🚁','helicopter','直升机','zhíshēngjī','ヘリコプター','herikoputā','헬리콥터','hellikopteo','直升機','ti̍t-sing-ki'],
     ['🚢','ship','轮船','lúnchuán','ふね','fune','배','bae','船','tsûn'],
     ['🚜','tractor','拖拉机','tuōlājī','トラクター','torakutā','트랙터','teuraekteo','鐵牛仔','thih-gû-á'],
-    ['🚇','subway','地铁','dìtiě','ちかてつ','chikatetsu','지하철','jihacheol','捷運','tsia̍t-ūn'],
+    ['🚇','subway','捷运','jiéyùn','ちかてつ','chikatetsu','지하철','jihacheol','捷運','tsia̍t-ūn'],
     ['🚄','bullet train','高铁','gāotiě','しんかんせん','shinkansen','고속열차','gosogyeolcha','高鐵','ko-thih'],
     ['🏎️','race car','赛车','sàichē','レーシングカー','rēshingukā','경주차','gyeongjucha','賽車','sài-tshia'],
-    ['🚠','cable car','缆车','lǎnchē','ロープウェイ','rōpuwei','케이블카','keibeulka','纜車','lām-tshia']]},
+    ['🚠','cable car','缆车','lǎnchē','ロープウェイ','rōpuwei','케이블카','keibeulka','流籠','liû-lâng']]},
   { id:'colors', icon:'🎨', name:{en:'Colors',zh:'颜色',ja:'いろ',ko:'색깔',tw:'色水'}, rows:[
     ['#E8413C','red','红色','hóngsè','あか','aka','빨간색','ppalgansaek','紅色','âng-sik'],
     ['#FFD23F','yellow','黄色','huángsè','きいろ','kiiro','노란색','noransaek','黃色','n̂g-sik'],
     ['#3A86FF','blue','蓝色','lánsè','あお','ao','파란색','paransaek','藍色','nâ-sik'],
     ['#3BB273','green','绿色','lǜsè','みどり','midori','초록색','choroksaek','青色','tshenn-sik'],
-    ['#FF8C2B','orange','橙色','chéngsè','オレンジ','orenji','주황색','juhwangsaek','柑仔色','kam-á-sik'],
+    ['#FF8C2B','orange','橘色','júsè','オレンジ','orenji','주황색','juhwangsaek','柑仔色','kam-á-sik'],
     ['#8E5BD9','purple','紫色','zǐsè','むらさき','murasaki','보라색','borasaek','紫色','tsí-sik'],
-    ['#FF8FB8','pink','粉色','fěnsè','ピンク','pinku','분홍색','bunhongsaek','粉紅','hún-âng'],
+    ['#FF8FB8','pink','粉红色','fěnhóngsè','ピンク','pinku','분홍색','bunhongsaek','粉紅','hún-âng'],
     ['#222222','black','黑色','hēisè','くろ','kuro','검은색','geomeunsaek','烏色','oo-sik'],
     ['#FFFFFF','white','白色','báisè','しろ','shiro','흰색','huinsaek','白色','pe̍h-sik'],
-    ['#8B5A2B','brown','棕色','zōngsè','ちゃいろ','chairo','갈색','galsaek','咖啡色','ka-pi-sik'],
-    ['#9AA0A6','gray','灰色','huīsè','はいいろ','haiiro','회색','hoesaek','殕色','phú-sik'],
-    ['#D4A72C','gold','金色','jīnsè','きんいろ','kin-iro','금색','geumsaek','金色','kim-sik']]},
+    ['#8B5A2B','brown','咖啡色','kāfēisè','ちゃいろ','chairo','갈색','galsaek','咖啡色','ka-pi-sik'],
+    ['#9AA0A6','gray','灰色','huīsè','はいいろ','haiiro','회색','hoesaek','殕色','phú-sik']]},
   { id:'numbers', icon:'🔢', name:{en:'Numbers',zh:'数字',ja:'かず',ko:'숫자',tw:'數字'}, rows:[
     ['n:1','one','一','yī','いち','ichi','하나','hana','一','it'],
     ['n:2','two','二','èr','に','ni','둘','dul','二','jī'],
@@ -481,6 +483,16 @@ try { state.stars = +localStorage.getItem('lw-stars') || 0; } catch(e) {}
 try { const l = JSON.parse(localStorage.getItem('lw-langs')); const ok = Array.isArray(l) ? l.filter(x => LANGS[x]) : []; if (ok.length) state.langs = ok; } catch(e) {}
 
 const $ = s => document.querySelector(s);
+/* Emoji are shown as Google Noto Emoji pictures (little-words-img/emoji.json) so every phone and PC shows the same picture. */
+let EMO = {};
+const emo = ch => EMO[ch] ? `<img class="emo" src="${EMO[ch]}" alt="" draggable="false">` : ch;
+function refreshEmoji(){
+  document.querySelectorAll('[data-emo]').forEach(el => { el.innerHTML = el.dataset.emo.split(' ').map(emo).join(' '); });
+  renderChrome();
+  if (state.mode === 'explore') renderExplore(); else if (state.target) showRound(false);
+  $('#stars').innerHTML = `${emo('⭐')} ${state.stars}`;
+}
+fetch('little-words-img/emoji.json').then(r => r.ok ? r.json() : {}).then(d => { EMO = d; if (Object.keys(d).length) refreshEmoji(); }).catch(() => {});
 const stage = $('#stage');
 const topic = () => TOPICS.find(t => t.id === state.topic);
 const active = () => ORDER.filter(l => state.langs.includes(l));
@@ -660,7 +672,7 @@ const artHTML = key => (ART[key] ? ART[key]() : '');
 const SPOTS = {1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8], 7:[0,2,3,4,5,6,8], 8:[0,1,2,3,5,6,7,8], 9:[0,1,2,3,4,5,6,7,8]};
 const NUM_FRIEND = ['', '🐶','🐱','🍎','🐟','🌸','🚗','🍓','🐥','⭐','🎈','🐞','🍬','🐠','🌼','🍪','🦋','🐝','🍭','🐸','🌟'];
 const frame = (f, filled, start) => `<div class="cnt g5">${Array.from({length:10}, (_, i) =>
-  i < filled ? `<span style="--i:${start + i}">${f}</span>` : '<span></span>').join('')}</div>`;
+  i < filled ? `<span style="--i:${start + i}">${emo(f)}</span>` : '<span></span>').join('')}</div>`;
 function countHTML(n){
   const f = NUM_FRIEND[n];
   if (n === 10) return frame(f, 10, 0);
@@ -668,13 +680,13 @@ function countHTML(n){
   const spots = SPOTS[n];
   return `<div class="cnt g3">${Array.from({length:9}, (_, c) => {
     const i = spots.indexOf(c);
-    return i < 0 ? '<span></span>' : `<span style="--i:${i}">${f}</span>`;
+    return i < 0 ? '<span></span>' : `<span style="--i:${i}">${emo(f)}</span>`;
   }).join('')}</div>`;
 }
 const picHTML = w => w.pic.startsWith('svg:') ? artHTML(w.pic.slice(4))
   : w.color ? `<div class="blob" style="background:${w.pic}"></div>`
   : w.num ? `<div class="num-pic" aria-hidden="true"><div class="num">${w.num}</div>${countHTML(w.num)}</div>`
-  : `<div class="pic" aria-hidden="true">${w.pic}</div>`;
+  : `<div class="pic" aria-hidden="true">${emo(w.pic)}</div>`;
 const wordsHTML = w => `<div class="words ${active().length===1?'solo':''}">${active().map(l =>
   `<div class="wd"><span class="w t-${l}" style="--lc:${LANGS[l].color}">${w[l].w}</span>${w[l].r ? `<span class="r">${w[l].r}</span>` : ''}</div>`).join('')}</div>`;
 const label = key => active().map(l => `<span class="t-${l}">${LANGS[l].ui[key]}</span>`).join(' ');
@@ -686,7 +698,7 @@ loadVoices();
 try { speechSynthesis.onvoiceschanged = loadVoices; } catch(e){}
 /* Bright, young-sounding voices that ship with Edge, Windows, Chrome, iOS and Android, best first */
 const CUTE_VOICES = {
-  'zh-CN': ['Xiaoxiao','Xiaoyi','Xiaoyou','Xiaomo','Tingting','Ting-Ting','Huihui','Yaoyao','Google 普通话'],
+  'zh-TW': ['HsiaoYu','HsiaoChen','Mei-Jia','Meijia','Yating','Hanhan','Google 國語'],
   'en-US': ['Ana','Jenny','Aria','Samantha','Google US English','Zira'],
   'ja-JP': ['Nanami','Mayu','Aoi','Kyoko','O-ren','Haruka','Ayumi','Google 日本語'],
   'ko-KR': ['SunHi','Yuna','Seoyeon','Heami','Google 한국의'],
@@ -775,12 +787,12 @@ function renderLangs(){
     `<button class="chip lang" data-lang="${l}" aria-pressed="${state.langs.includes(l)}" style="--dot:${LANGS[l].color}"><span class="dot"></span><span class="t-${l}">${LANGS[l].name}</span></button>`).join('');
 }
 function renderModes(){
-  $('#m-explore').innerHTML = `👀 ${label('look')}`;
-  $('#m-quiz').innerHTML = `🔍 ${label('find')}`;
+  $('#m-explore').innerHTML = `${emo('👀')} ${label('look')}`;
+  $('#m-quiz').innerHTML = `${emo('🔍')} ${label('find')}`;
 }
 function renderTopics(){
   $('#topics').innerHTML = TOPICS.map(t =>
-    `<button class="chip" data-topic="${t.id}" aria-pressed="${t.id===state.topic}">${t.icon} ${active().map(l => `<span class="t-${l}">${t.name[l]}</span>`).join(' ')}</button>`).join('');
+    `<button class="chip" data-topic="${t.id}" aria-pressed="${t.id===state.topic}">${emo(t.icon)} ${active().map(l => `<span class="t-${l}">${t.name[l]}</span>`).join(' ')}</button>`).join('');
 }
 function renderChrome(){ renderLangs(); renderModes(); renderTopics(); }
 
@@ -864,12 +876,12 @@ function onChoice(btn){
 function addStar(btn){
   state.stars++;
   try { localStorage.setItem('lw-stars', state.stars); } catch(e) {}
-  const s = $('#stars'); s.textContent = `⭐ ${state.stars}`;
+  const s = $('#stars'); s.innerHTML = `${emo('⭐')} ${state.stars}`;
   s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop');
   const r = btn.getBoundingClientRect();
   for (let i=0;i<10;i++){
     const b = document.createElement('div');
-    b.className = 'burst'; b.textContent = ['⭐','✨','🌟','💛'][i%4];
+    b.className = 'burst'; b.innerHTML = emo(['⭐','✨','🌟','💛'][i%4]);
     b.style.left = (r.left + r.width/2 - 16) + 'px'; b.style.top = (r.top + r.height/2 - 16) + 'px';
     const a = (Math.PI*2*i)/10;
     b.style.setProperty('--dx', Math.cos(a)*140+'px'); b.style.setProperty('--dy', Math.sin(a)*140+'px');
@@ -910,7 +922,6 @@ document.querySelectorAll('[data-voice]').forEach(b => {
     state.voice = b.dataset.voice;
     try { localStorage.setItem('lw-voice', state.voice); } catch(e) {}
     document.querySelectorAll('[data-voice]').forEach(x => x.setAttribute('aria-pressed', x===b));
-    sayEach(l => LANGS[l].cheers[0]);
   };
 });
 
@@ -949,7 +960,7 @@ $('#play').onclick = () => {
 };
 
 state.langs.forEach(loadClips);
-$('#stars').textContent = `⭐ ${state.stars}`;
+$('#stars').innerHTML = `${emo('⭐')} ${state.stars}`;
 renderChrome();
 renderExplore();
 </script>
