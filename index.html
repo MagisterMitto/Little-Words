@@ -131,6 +131,15 @@ a { color: inherit; }
 .wd .r { font-size: .78rem; color: var(--soft-ink); font-weight: 500; font-family: var(--f-display); }
 .solo .wd .w { font-size: clamp(1.6rem, 5vw, 2rem); }
 .tile.talking { animation: bounce .6s ease; border-color: var(--tomato); }
+.letter-pic { display: flex; align-items: baseline; justify-content: center; gap: .08em; position: relative; font-family: var(--f-display); font-weight: 800; color: var(--lcol); line-height: 1; padding-bottom: .1em; }
+.letter-pic .up { font-size: clamp(3rem, 9vw, 4.4rem); }
+.letter-pic .lo { font-size: clamp(2.3rem, 7vw, 3.4rem); opacity: .8; }
+.letter-pic .ex { position: absolute; right: -.4em; top: -.2em; font-size: clamp(1.3rem, 4vw, 1.8rem); }
+.choice .letter-pic .up { font-size: clamp(3.4rem, min(13vw, 14vh), 5.6rem); }
+.choice .letter-pic .lo { font-size: clamp(2.6rem, min(10vw, 11vh), 4.2rem); }
+.auto { margin-left: auto; background: var(--leaf); color: #fff; border-color: var(--ink); }
+.auto[aria-pressed="true"] { background: var(--tomato); }
+.auto[hidden] { display: none; }
 
 /* Quiz */
 .ask {
@@ -212,6 +221,7 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
     <h1>Little Words<span class="han">小小词语</span></h1>
     <div class="row">
       <div class="stars" id="stars" aria-live="polite">⭐ 0</div>
+      <button class="chip fs-btn" id="music" aria-pressed="true" aria-label="Background music"><span data-emo="🎵">🎵</span> <span id="music-label">Music</span></button>
       <button class="chip fs-btn" id="fs" hidden aria-label="Full screen">⛶ <span id="fs-label">Full screen</span></button>
     </div>
   </header>
@@ -224,6 +234,7 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
   <div class="row" role="group" aria-label="Game mode">
     <button class="chip mode" id="m-explore" aria-pressed="true"></button>
     <button class="chip mode" id="m-quiz" aria-pressed="false"></button>
+    <button class="chip auto" id="auto" aria-pressed="false"></button>
   </div>
 
   <div class="row" id="topics" role="group" aria-label="Topic"></div>
@@ -239,7 +250,7 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
     <button class="chip" data-voice="cute" aria-pressed="true"><span data-emo="🐣">🐣</span> Cartoon</button>
     <button class="chip" data-voice="normal" aria-pressed="false"><span data-emo="🙂">🙂</span> Device voice</button>
   </div>
-  <p class="parents"><b>For grown-ups:</b> turn the sound on and pick one or more languages at the top. Each card is spoken in every language you pick, in that order. Start in <b>Look</b> and tap pictures together, then switch to <b>Find it</b>. Start with 2 choices for younger players. <b>Cartoon</b> plays recorded voices for Chinese, English, Japanese and Korean, so they sound the same on every device. <b>台語</b> plays native-speaker recordings of each word, in a cute baby voice when Cartoon is on; questions are shown on screen and the word is spoken. A few modern foods with no 台語 dictionary entry (pizza, hamburger, cheese, sandwich, blueberries, avocado) and race car are said in Taiwan Mandarin, as Taiwanese speakers usually do. <b>Device voice</b> uses your device's own speech; if a language stays silent there, add its voice in your device's speech settings.</p>
+  <p class="parents"><b>For grown-ups:</b> turn the sound on and pick one or two languages at the top (picking a third swaps out the first one). Each card is spoken in the languages you pick, in that order. Start in <b>Look</b> and tap pictures together, or press <b>▶ Read all</b> to hear every card in the topic, then switch to <b>Find it</b>. Start with 2 choices for younger players. <b>Cartoon</b> plays recorded voices for Chinese, English, Japanese and Korean, so they sound the same on every device. <b>台語</b> plays native-speaker recordings of each word, in a cute baby voice when Cartoon is on; questions are spoken as the word followed by the recorded phrase 佇佗位 (where is it?). A few modern foods with no 台語 dictionary entry (pizza, hamburger, cheese, sandwich, blueberries, avocado) and race car are said in Taiwan Mandarin, as Taiwanese speakers usually do, and so are the ABC letters. Gentle background music plays and goes quiet while words are spoken; tap <b>🎵 Music</b> at the top to turn it off (on iPhone and iPad, music needs the side silent switch off). <b>Device voice</b> uses your device's own speech; if a language stays silent there, add its voice in your device's speech settings.</p>
   <p class="parents">台語 text and recordings: <a href="https://sutian.moe.edu.tw/" target="_blank" rel="noopener">教育部《臺灣台語常用詞辭典》</a>, used under <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener">CC BY-ND 3.0 TW</a>.</p>
 </div>
 
@@ -249,23 +260,24 @@ const LANGS = {
   zh: { name:'中文', tts:'zh-TW', color:'var(--c-zh)',
         where:w=>`${w}在哪里？`, which:w=>`哪个是${w}？`, retry:'再试试！',
         cheers:['真棒！','太好了！','对了！','好厉害！'],
-        ui:{look:'看一看', find:'找一找', next:'下一个', again:'再听'} },
-  tw: { name:'台語', tts:null, color:'var(--c-tw)', wordOnly:true, // recorded words only; no device voice exists
-        where:w=>`${w}佇佗位？`, which:w=>`佗一个是${w}？`, retry:null,
+        ui:{look:'看一看', find:'找一找', next:'下一个', again:'再听', auto:'全部听'} },
+  /* 台語: recorded words only (no device voice exists). Questions are spoken as the word + the recorded phrase 佇佗位. */
+  tw: { name:'台語', tts:null, color:'var(--c-tw)', wordOnly:true, ask:'佇佗位',
+        where:w=>`${w}佇佗位？`, which:w=>`${w}佇佗位？`, retry:'閣試看覓！',
         cheers:['𠢕！','著！','好！','𠢕！'],
-        ui:{look:'看覓', find:'揣看覓', next:'後一个', again:'閣一擺'} },
+        ui:{look:'看覓', find:'揣看覓', next:'後一个', again:'閣一擺', auto:'攏總聽'} },
   en: { name:'English', tts:'en-US', color:'var(--c-en)',
         where:w=>`Where is the ${w}?`, which:w=>`Which one is ${w}?`, retry:'Try again!',
         cheers:['Great job!','Well done!','You got it!','Amazing!'],
-        ui:{look:'Look', find:'Find it', next:'Next', again:'Again'} },
+        ui:{look:'Look', find:'Find it', next:'Next', again:'Again', auto:'Read all'} },
   ja: { name:'日本語', tts:'ja-JP', color:'var(--c-ja)',
         where:w=>`${w}はどこ？`, which:w=>`${w}はどれ？`, retry:'もういちど！',
         cheers:['すごい！','できたね！','せいかい！','じょうず！'],
-        ui:{look:'みてみよう', find:'さがそう', next:'つぎ', again:'もういちど'} },
+        ui:{look:'みてみよう', find:'さがそう', next:'つぎ', again:'もういちど', auto:'ぜんぶきく'} },
   ko: { name:'한국어', tts:'ko-KR', color:'var(--c-ko)',
         where:w=>`${w} 어디 있지?`, which:w=>`${w} 찾아봐!`, retry:'다시 해 봐요!',
         cheers:['잘했어요!','맞았어요!','최고예요!','멋져요!'],
-        ui:{look:'봐요', find:'찾아요', next:'다음', again:'다시'} },
+        ui:{look:'봐요', find:'찾아요', next:'다음', again:'다시', auto:'모두 듣기'} },
 };
 const ORDER = ['zh','tw','en','ja','ko'];
 
@@ -273,24 +285,24 @@ const ORDER = ['zh','tw','en','ja','ko'];
    picture: emoji, '#rrggbb' for a color, or 'n:3' for a number. */
 const TOPICS = [
   { id:'animals', icon:'🐼', name:{en:'Animals',zh:'动物',ja:'どうぶつ',ko:'동물',tw:'動物'}, rows:[
-    ['🐱','cat','小猫','xiǎo māo','ねこ','neko','고양이','goyangi','貓','niau'],
-    ['🐶','dog','小狗','xiǎo gǒu','いぬ','inu','강아지','gangaji','狗','káu'],
-    ['🐟','fish','小鱼','xiǎo yú','さかな','sakana','물고기','mulgogi','魚','hî'],
-    ['🐦','bird','小鸟','xiǎo niǎo','とり','tori','새','sae','鳥仔','tsiáu-á'],
-    ['🐰','rabbit','小兔子','xiǎo tùzi','うさぎ','usagi','토끼','tokki','兔仔','thòo-á'],
+    ['🐱','cat','猫','māo','ねこ','neko','고양이','goyangi','貓','niau'],
+    ['🐶','dog','狗','gǒu','いぬ','inu','강아지','gangaji','狗','káu'],
+    ['🐟','fish','鱼','yú','さかな','sakana','물고기','mulgogi','魚','hî'],
+    ['🐦','bird','鸟','niǎo','とり','tori','새','sae','鳥仔','tsiáu-á'],
+    ['🐰','rabbit','兔子','tùzi','うさぎ','usagi','토끼','tokki','兔仔','thòo-á'],
     ['🐘','elephant','大象','dàxiàng','ぞう','zō','코끼리','kokkiri','象','tshiūnn'],
     ['🐵','monkey','猴子','hóuzi','さる','saru','원숭이','wonsungi','猴','kâu'],
     ['🐼','panda','猫熊','māoxióng','パンダ','panda','판다','panda','貓熊','niau-hîm'],
     ['🦁','lion','狮子','shīzi','ライオン','raion','사자','saja','獅','sai'],
     ['🐯','tiger','老虎','lǎohǔ','とら','tora','호랑이','horangi','虎','hóo'],
-    ['🐻','bear','小熊','xiǎo xióng','くま','kuma','곰','gom','熊','hîm'],
+    ['🐻','bear','熊','xióng','くま','kuma','곰','gom','熊','hîm'],
     ['🦒','giraffe','长颈鹿','chángjǐnglù','きりん','kirin','기린','girin','長頷鹿','tn̂g-ām-lo̍k'],
-    ['🐄','cow','乳牛','rǔniú','うし','ushi','소','so','牛','gû'],
-    ['🐷','pig','小猪','xiǎo zhū','ぶた','buta','돼지','dwaeji','豬','ti'],
-    ['🐑','sheep','小羊','xiǎo yáng','ひつじ','hitsuji','양','yang','羊','iûnn'],
-    ['🐴','horse','小马','xiǎo mǎ','うま','uma','말','mal','馬','bé'],
-    ['🐔','chicken','小鸡','xiǎo jī','にわとり','niwatori','닭','dak','雞','ke'],
-    ['🦆','duck','小鸭','xiǎo yā','あひる','ahiru','오리','ori','鴨','ah'],
+    ['🐄','cow','牛','niú','うし','ushi','소','so','牛','gû'],
+    ['🐷','pig','猪','zhū','ぶた','buta','돼지','dwaeji','豬','ti'],
+    ['🐑','sheep','羊','yáng','ひつじ','hitsuji','양','yang','羊','iûnn'],
+    ['🐴','horse','马','mǎ','うま','uma','말','mal','馬','bé'],
+    ['🐔','chicken','鸡','jī','にわとり','niwatori','닭','dak','雞','ke'],
+    ['🦆','duck','鸭子','yāzi','あひる','ahiru','오리','ori','鴨','ah'],
     ['🐸','frog','青蛙','qīngwā','かえる','kaeru','개구리','gaeguri','水雞','tsuí-ke'],
     ['🐢','turtle','乌龟','wūguī','かめ','kame','거북이','geobugi','龜','ku']]},
   { id:'fruit', icon:'🍓', name:{en:'Fruit',zh:'水果',ja:'くだもの',ko:'과일',tw:'果子'}, rows:[
@@ -310,7 +322,6 @@ const TOPICS = [
     ['🍈','melon','哈密瓜','hāmìguā','メロン','meron','멜론','mellon','香瓜','hiunn-kue'],
     ['🥥','coconut','椰子','yēzi','ココナッツ','kokonattsu','코코넛','kokoneot','椰子','iâ-tsí'],
     ['🫐','blueberries','蓝莓','lánméi','ブルーベリー','burūberī','블루베리','beulluberi','藍莓','nâ-m̂'],
-    ['🍏','green apple','青苹果','qīng píngguǒ','あおりんご','aoringo','청사과','cheongsagwa','青蘋果','tshenn-phông-kó'],
     ['🥑','avocado','酪梨','làolí','アボカド','abokado','아보카도','abokado','酪梨','lo̍k-lâi']]},
   { id:'veg', icon:'🥕', name:{en:'Vegetables',zh:'蔬菜',ja:'やさい',ko:'채소',tw:'菜蔬'}, rows:[
     ['🥕','carrot','红萝卜','hóng luóbo','にんじん','ninjin','당근','danggeun','紅菜頭','âng-tshài-thâu'],
@@ -351,10 +362,10 @@ const TOPICS = [
     ['🍬','candy','糖果','tángguǒ','あめ','ame','사탕','satang','糖仔','thn̂g-á'],
     ['🥪','sandwich','三明治','sānmíngzhì','サンドイッチ','sandoitchi','샌드위치','saendeuwichi','三明治','sam-bîng-tī'],
     ['🍙','rice ball','饭团','fàntuán','おにぎり','onigiri','주먹밥','jumeokbap','飯丸','pn̄g-uân'],
-    ['🥣','soup','热汤','rè tāng','スープ','sūpu','수프','supeu','湯','thng'],
+    ['🥣','soup','汤','tāng','スープ','sūpu','수프','supeu','湯','thng'],
     ['🌭','hot dog','热狗','règǒu','ホットドッグ','hottodoggu','핫도그','hatdogeu','熱狗','jia̍t-káu'],
     ['🧃','juice','果汁','guǒzhī','ジュース','jūsu','주스','juseu','果汁','kó-tsiap']]},
-  { id:'go', icon:'🚗', name:{en:'Things that go',zh:'交通',ja:'のりもの',ko:'탈것',tw:'交通'}, rows:[
+  { id:'go', icon:'🚗', name:{en:'Transportation',zh:'交通工具',ja:'のりもの',ko:'교통수단',tw:'交通'}, rows:[
     ['🚗','car','汽车','qìchē','くるま','kuruma','자동차','jadongcha','汽車','khì-tshia'],
     ['🚌','bus','公车','gōngchē','バス','basu','버스','beoseu','公車','kong-tshia'],
     ['✈️','airplane','飞机','fēijī','ひこうき','hikōki','비행기','bihaenggi','飛行機','hue-lîng-ki'],
@@ -387,6 +398,33 @@ const TOPICS = [
     ['#FFFFFF','white','白色','báisè','しろ','shiro','흰색','huinsaek','白色','pe̍h-sik'],
     ['#8B5A2B','brown','咖啡色','kāfēisè','ちゃいろ','chairo','갈색','galsaek','咖啡色','ka-pi-sik'],
     ['#9AA0A6','gray','灰色','huīsè','はいいろ','haiiro','회색','hoesaek','殕色','phú-sik']]},
+  { id:'abc', icon:'🔤', name:{en:'ABC',zh:'ABC',ja:'ABC',ko:'ABC',tw:'ABC'}, rows:[
+    ['l:A','A','A','','エー','','에이','','A',''],
+    ['l:B','B','B','','ビー','','비','','B',''],
+    ['l:C','C','C','','シー','','씨','','C',''],
+    ['l:D','D','D','','ディー','','디','','D',''],
+    ['l:E','E','E','','イー','','이','','E',''],
+    ['l:F','F','F','','エフ','','에프','','F',''],
+    ['l:G','G','G','','ジー','','지','','G',''],
+    ['l:H','H','H','','エイチ','','에이치','','H',''],
+    ['l:I','I','I','','アイ','','아이','','I',''],
+    ['l:J','J','J','','ジェー','','제이','','J',''],
+    ['l:K','K','K','','ケー','','케이','','K',''],
+    ['l:L','L','L','','エル','','엘','','L',''],
+    ['l:M','M','M','','エム','','엠','','M',''],
+    ['l:N','N','N','','エヌ','','엔','','N',''],
+    ['l:O','O','O','','オー','','오','','O',''],
+    ['l:P','P','P','','ピー','','피','','P',''],
+    ['l:Q','Q','Q','','キュー','','큐','','Q',''],
+    ['l:R','R','R','','アール','','알','','R',''],
+    ['l:S','S','S','','エス','','에스','','S',''],
+    ['l:T','T','T','','ティー','','티','','T',''],
+    ['l:U','U','U','','ユー','','유','','U',''],
+    ['l:V','V','V','','ブイ','','브이','','V',''],
+    ['l:W','W','W','','ダブリュー','','더블유','','W',''],
+    ['l:X','X','X','','エックス','','엑스','','X',''],
+    ['l:Y','Y','Y','','ワイ','','와이','','Y',''],
+    ['l:Z','Z','Z','','ゼット','','제트','','Z','']]},
   { id:'numbers', icon:'🔢', name:{en:'Numbers',zh:'数字',ja:'かず',ko:'숫자',tw:'數字'}, rows:[
     ['n:1','one','一','yī','いち','ichi','하나','hana','一','it'],
     ['n:2','two','二','èr','に','ni','둘','dul','二','jī'],
@@ -415,13 +453,13 @@ const TOPICS = [
     ['svg:b-mouth','mouth','嘴巴','zuǐba','くち','kuchi','입','ip','喙','tshuì'],
     ['svg:b-tooth','tooth','牙齿','yáchǐ','は','ha','이','i','喙齒','tshuì-khí'],
     ['svg:b-tongue','tongue','舌头','shétou','した','shita','혀','hyeo','舌','tsi̍h'],
-    ['svg:b-hand','hand','小手','xiǎo shǒu','て','te','손','son','手','tshiú'],
-    ['svg:b-foot','foot','小脚','xiǎo jiǎo','あし','ashi','발','bal','跤','kha'],
+    ['svg:b-hand','hand','手','shǒu','て','te','손','son','手','tshiú'],
+    ['svg:b-foot','foot','脚','jiǎo','あし','ashi','발','bal','跤','kha'],
     ['svg:b-arm','arm','手臂','shǒubì','うで','ude','팔','pal','手骨','tshiú-kut'],
     ['svg:b-knee','knee','膝盖','xīgài','ひざ','hiza','무릎','mureup','跤頭趺','kha-thâu-u'],
     ['svg:b-finger','finger','手指','shǒuzhǐ','ゆび','yubi','손가락','songarak','指頭仔','tsíng-thâu-á'],
     ['svg:b-hair','hair','头发','tóufa','かみ','kami','머리카락','meorikarak','頭毛','thâu-mn̂g'],
-    ['svg:b-face','face','小脸','xiǎo liǎn','かお','kao','얼굴','eolgul','面','bīn'],
+    ['svg:b-face','face','脸','liǎn','かお','kao','얼굴','eolgul','面','bīn'],
     ['svg:b-head','head','头','tóu','あたま','atama','머리','meori','頭','thâu'],
     ['svg:b-heart','heart','心脏','xīnzàng','しんぞう','shinzō','심장','simjang','心肝','sim-kuann'],
     ['svg:b-bone','bone','骨头','gǔtou','ほね','hone','뼈','ppyeo','骨頭','kut-thâu'],
@@ -443,29 +481,43 @@ const TOPICS = [
     ['svg:p-baby','baby','宝宝','bǎobao','あかちゃん','akachan','아기','agi','紅嬰仔','âng-enn-á'],
     ['svg:p-uncle','uncle','叔叔','shūshu','おじさん','ojisan','삼촌','samchon','阿叔','a-tsik'],
     ['svg:p-aunt','aunt','阿姨','āyí','おばさん','obasan','이모','imo','阿姨','a-î'],
-    ['svg:p-me','me','我','wǒ','わたし','watashi','나','na','我','guá'],
     ['svg:g-family','family','一家人','yì jiā rén','かぞく','kazoku','가족','gajok','一家伙仔','tsi̍t-ke-hué-á'],
-    ['svg:g-friend','friend','朋友','péngyou','ともだち','tomodachi','친구','chingu','朋友','pîng-iú'],
+    ['svg:g-friend','friend','朋友','péngyou','ともだち','tomodachi','친구','chingu','朋友','pîng-iú']]},
+  { id:'jobs', icon:'🧑‍🚒', name:{en:'Jobs',zh:'职业',ja:'おしごと',ko:'직업',tw:'頭路'}, rows:[
     ['svg:p-teacher','teacher','老师','lǎoshī','せんせい','sensei','선생님','seonsaengnim','老師','lāu-su'],
     ['svg:p-doctor','doctor','医生','yīshēng','おいしゃさん','oishasan','의사','uisa','醫生','i-sing'],
+    ['svg:p-nurse','nurse','护士','hùshi','かんごしさん','kangoshi-san','간호사','ganhosa','護士','hōo-sū'],
     ['svg:p-police','police officer','警察','jǐngchá','おまわりさん','omawarisan','경찰관','gyeongchalgwan','警察','kíng-tshat'],
-    ['svg:p-fire','firefighter','消防员','xiāofángyuán','しょうぼうし','shōbōshi','소방관','sobanggwan','拍火兄弟','phah-hué-hiann-tī']]},
+    ['svg:p-fire','firefighter','消防员','xiāofángyuán','しょうぼうし','shōbōshi','소방관','sobanggwan','拍火兄弟','phah-hué-hiann-tī'],
+    ['svg:p-chef','chef','厨师','chúshī','コックさん','kokku-san','요리사','yorisa','總舖師','tsóng-phòo-sai'],
+    ['svg:p-farmer','farmer','农夫','nóngfū','のうかさん','nōka-san','농부','nongbu','作穡人','tsoh-sit-lâng'],
+    ['svg:p-pilot','pilot','机长','jīzhǎng','パイロット','pairotto','조종사','jojongsa','機長','ki-tiúnn'],
+    ['svg:p-builder','builder','工人','gōngrén','こうじのひと','kōji no hito','건설 노동자','geonseol nodongja','工人','kang-lâng'],
+    ['svg:p-astronaut','astronaut','太空人','tàikōngrén','うちゅうひこうし','uchū hikōshi','우주비행사','ujubihaengsa','太空人','thài-khong-lâng'],
+    ['svg:p-driver','bus driver','司机','sījī','うんてんしゅさん','untenshu-san','운전기사','unjeongisa','司機','su-ki'],
+    ['svg:p-artist','artist','画家','huàjiā','えかきさん','ekaki-san','화가','hwaga','畫家','uē-ka'],
+    ['svg:p-scientist','scientist','科学家','kēxuéjiā','かがくしゃ','kagakusha','과학자','gwahakja','科學家','kho-ha̍k-ka'],
+    ['svg:p-mail','mail carrier','邮差','yóuchāi','ゆうびんやさん','yūbinya-san','집배원','jipbaewon','郵差','iû-tshai'],
+    ['svg:p-singer','singer','歌手','gēshǒu','かしゅ','kashu','가수','gasu','歌手','kua-tshiú'],
+    ['svg:p-fisher','fisherman','渔夫','yúfū','りょうしさん','ryōshi-san','어부','eobu','討海人','thó-hái-lâng'],
+    ['svg:p-dentist','dentist','牙医','yáyī','はいしゃさん','haisha-san','치과 의사','chigwa uisa','齒科醫生','khí-kho-i-sing'],
+    ['svg:p-baker','baker','面包师傅','miànbāo shīfu','パンやさん','pan-ya-san','제빵사','jeppangsa','做麭師傅','tsò-pháng-sai-hū']]},
   { id:'outside', icon:'🌈', name:{en:'Outside',zh:'大自然',ja:'しぜん',ko:'자연',tw:'大自然'}, rows:[
     ['☀️','sun','太阳','tàiyáng','たいよう','taiyō','해','hae','日頭','ji̍t-thâu'],
     ['🌙','moon','月亮','yuèliang','つき','tsuki','달','dal','月娘','gue̍h-niû'],
     ['⭐','star','星星','xīngxing','ほし','hoshi','별','byeol','星','tshenn'],
-    ['🌸','flower','小花','xiǎo huā','はな','hana','꽃','kkot','花','hue'],
-    ['🌳','tree','大树','dà shù','き','ki','나무','namu','樹仔','tshiū-á'],
-    ['🌧️','rain','下雨','xià yǔ','あめ','ame','비','bi','雨','hōo'],
-    ['☁️','cloud','白云','bái yún','くも','kumo','구름','gureum','雲','hûn'],
+    ['🌸','flower','花','huā','はな','hana','꽃','kkot','花','hue'],
+    ['🌳','tree','树','shù','き','ki','나무','namu','樹仔','tshiū-á'],
+    ['🌧️','rain','雨','yǔ','あめ','ame','비','bi','雨','hōo'],
+    ['☁️','cloud','云','yún','くも','kumo','구름','gureum','雲','hûn'],
     ['🌈','rainbow','彩虹','cǎihóng','にじ','niji','무지개','mujigae','虹','khīng'],
-    ['❄️','snow','雪花','xuěhuā','ゆき','yuki','눈','nun','雪','seh'],
-    ['🌬️','wind','大风','dà fēng','かぜ','kaze','바람','baram','風','hong'],
-    ['⛰️','mountain','大山','dà shān','やま','yama','산','san','山','suann'],
-    ['🌊','sea','大海','dàhǎi','うみ','umi','바다','bada','海','hái'],
-    ['🏞️','river','小河','xiǎo hé','かわ','kawa','강','gang','溪仔','khe-á'],
+    ['❄️','snow','雪','xuě','ゆき','yuki','눈','nun','雪','seh'],
+    ['🌬️','wind','风','fēng','かぜ','kaze','바람','baram','風','hong'],
+    ['⛰️','mountain','山','shān','やま','yama','산','san','山','suann'],
+    ['🌊','sea','海','hǎi','うみ','umi','바다','bada','海','hái'],
+    ['🏞️','river','河','hé','かわ','kawa','강','gang','溪仔','khe-á'],
     ['🍃','leaf','叶子','yèzi','はっぱ','happa','나뭇잎','namunnip','葉仔','hio̍h-á'],
-    ['🌱','grass','小草','xiǎo cǎo','くさ','kusa','풀','pul','草','tsháu'],
+    ['🌱','grass','草','cǎo','くさ','kusa','풀','pul','草','tsháu'],
     ['🪨','rock','石头','shítou','いし','ishi','돌','dol','石頭','tsio̍h-thâu'],
     ['⚡','lightning','闪电','shǎndiàn','かみなり','kaminari','번개','beongae','爍爁','sih-nah'],
     ['🔥','fire','火','huǒ','ひ','hi','불','bul','火','hué'],
@@ -473,14 +525,15 @@ const TOPICS = [
     ['🌋','volcano','火山','huǒshān','かざん','kazan','화산','hwasan','火山','hué-suann']]},
 ];
 TOPICS.forEach(t => t.words = t.rows.map(r => ({
-  pic:r[0], color:r[0].startsWith('#'), num:r[0].startsWith('n:') ? +r[0].slice(2) : 0,
+  pic:r[0], color:r[0].startsWith('#'), num:r[0].startsWith('n:') ? +r[0].slice(2) : 0, letter:r[0].startsWith('l:') ? r[0].slice(2) : '',
   en:{w:r[1]}, zh:{w:r[2], r:r[3]}, ja:{w:r[4], r:r[5]}, ko:{w:r[6], r:r[7]}, tw:{w:r[8], r:r[9]},
 })));
 
+const MAX_LANGS = 2; // picking a third language drops the one picked first
 const state = { mode:'explore', topic:'animals', langs:['zh','en'], n:3, voice:'cute', stars:0, target:null, solved:false };
 try { const v = localStorage.getItem('lw-voice'); if (v === 'cute' || v === 'normal') state.voice = v; } catch(e) {}
 try { state.stars = +localStorage.getItem('lw-stars') || 0; } catch(e) {}
-try { const l = JSON.parse(localStorage.getItem('lw-langs')); const ok = Array.isArray(l) ? l.filter(x => LANGS[x]) : []; if (ok.length) state.langs = ok; } catch(e) {}
+try { const l = JSON.parse(localStorage.getItem('lw-langs')); const ok = Array.isArray(l) ? l.filter(x => LANGS[x]) : []; if (ok.length) state.langs = ok.slice(-MAX_LANGS); } catch(e) {}
 
 const $ = s => document.querySelector(s);
 /* Emoji are shown as Google Noto Emoji pictures (little-words-img/emoji.json) so every phone and PC shows the same picture. */
@@ -654,11 +707,50 @@ const PEOPLE = {
   baby:     { style:'tuft', hair:'#6B3E26', shirt:'#8FD3FE', bg:'#E3F3FF', pacifier:true, scale:.86 },
   uncle:    { style:'short', shirt:'#2E8B57', bg:'#E0F2E6', beard:true },
   aunt:     { style:'curly', hair:'#4A2A20', shirt:'#FF8C2B', bg:'#FFE9D6', face:EARRINGS },
-  me:       { style:'short', hair:'#6B3E26', shirt:'#F25F4C', bg:'#FFF2C7', body:STAR(60, 108, 1.1), face:spark(102, 30) + spark(18, 34, .8), grin:true },
   teacher:  { style:'bun', hair:'#4A2A20', shirt:'#3BB273', bg:'#E3F4E8', face:GLASSES, body:`<rect x="70" y="100" width="28" height="20" rx="3" fill="#F25F4C" ${o(2)}/><path d="M84 100 V120" ${o(1.4)}/>` },
   doctor:   { style:'short', shirt:'#FFFFFF', bg:'#DFF3FF', body:`<path d="M50 90 L60 106 L70 90" fill="#8FD3FE" ${o(2)}/><path d="M44 94 C40 110 54 116 58 106" fill="none" stroke="#5A6390" stroke-width="3"/><circle cx="58" cy="106" r="4" fill="#C9CCD6" ${o(1.4)}/>` },
   police:   { style:'short', shirt:'#2B3F8C', bg:'#DDE4FF', body:STAR(78, 104, .6), face:`<path d="M24 40 C24 8 96 8 96 40 Z" fill="#2B3F8C" ${o()}/><path d="M22 41 Q60 51 98 41" fill="none" stroke="${OL}" stroke-width="5.5" stroke-linecap="round"/>${STAR(60, 26, .6)}` },
   fire:     { style:'short', shirt:'#F2B233', bg:'#FFE3DE', body:`<path d="M30 110 H90" stroke="#F4F4F6" stroke-width="5"/>`, face:`<path d="M22 44 C22 2 98 2 98 44 Z" fill="#E8413C" ${o()}/><ellipse cx="60" cy="44" rx="41" ry="6" fill="#C62E2E" ${o()}/><path d="M53 18 H67 V29 L60 34 L53 29 Z" fill="#FFC93C" ${o(1.4)}/>` },
+  nurse:    { style:'ponytail', hair:'#4A2A20', shirt:'#FF8FB8', bg:'#FFE3EC',
+              face:`<path d="M34 32 Q60 14 86 32 L82 42 Q60 34 38 42 Z" fill="#fff" ${o()}/><path d="M57 21 h6 v4 h4 v6 h-4 v4 h-6 v-4 h-4 v-6 h4 Z" fill="#F25F4C"/>`,
+              body:`<path d="M50 90 L60 102 L70 90" fill="#fff" ${o(2)}/><rect x="70" y="102" width="12" height="12" rx="2" fill="#fff" ${o(1.6)}/><path d="M76 104.5 V111.5 M72.5 108 H79.5" stroke="#F25F4C" stroke-width="2.6"/>` },
+  chef:     { style:'short', shirt:'#FFFFFF', bg:'#FFF2C7', grin:true,
+              face:`<path d="M34 36 C18 32 22 6 42 12 C46 0 74 0 78 12 C98 6 102 32 86 36 Z" fill="#fff" ${o()}/><rect x="33" y="32" width="54" height="12" rx="4" fill="#fff" ${o()}/>`,
+              body:`<path d="M50 90 L60 100 L70 90 Z" fill="#F25F4C" ${o(1.6)}/><circle cx="52" cy="108" r="2.6" fill="${OL}"/><circle cx="68" cy="108" r="2.6" fill="${OL}"/><circle cx="52" cy="118" r="2.6" fill="${OL}"/><circle cx="68" cy="118" r="2.6" fill="${OL}"/>` },
+  farmer:   { style:'short', hair:'#6B3E26', shirt:'#F25F4C', bg:'#E3F4E8', grin:true,
+              face:`<ellipse cx="60" cy="38" rx="48" ry="9" fill="#F2C94C" ${o()}/><path d="M36 38 C36 10 84 10 84 38 Z" fill="#F2C94C" ${o()}/><path d="M37 31 H83" stroke="#F25F4C" stroke-width="5"/>`,
+              body:`<path d="M40 104 H80 V124 H40 Z" fill="#4E6FB8" ${o(2)}/><path d="M43 94 L45 106 M77 94 L75 106" stroke="#4E6FB8" stroke-width="6" stroke-linecap="round"/><circle cx="46" cy="108" r="2.4" fill="#FFC93C"/><circle cx="74" cy="108" r="2.4" fill="#FFC93C"/>` },
+  pilot:    { style:'short', shirt:'#FFFFFF', bg:'#DCE7FF', body:TIE + `<path d="M28 104 h12 M80 104 h12" stroke="#FFC93C" stroke-width="4" stroke-linecap="round"/>`,
+              face:`<path d="M26 40 C26 12 94 12 94 40 Z" fill="#1F3A6E" ${o()}/><path d="M22 41 Q60 32 98 41 Q60 50 22 41 Z" fill="#11264A" ${o(2)}/><path d="M44 26 Q52 20 60 27 Q68 20 76 26 L60 33 Z" fill="#FFC93C" ${o(1.2)}/>` },
+  builder:  { style:'short', shirt:'#4EA8DE', bg:'#FFF2C7', grin:true,
+              face:`<path d="M26 42 C26 8 94 8 94 42 Z" fill="#FFC93C" ${o()}/><rect x="20" y="38" width="80" height="9" rx="4.5" fill="#F2B233" ${o()}/><path d="M60 12 V38" stroke="#F2B233" stroke-width="6"/>`,
+              body:`<path d="M34 96 L42 124 H78 L86 96 C78 92 70 92 66 96 L60 110 L54 96 C50 92 42 92 34 96 Z" fill="#FF8C2B" ${o(2)}/><path d="M38 114 H82" stroke="#FFFFFF" stroke-width="4"/>` },
+  astronaut:{ style:'short', hair:'#6B3E26', shirt:'#F4F4F6', bg:'#2B3A78', grin:true,
+              body:`<rect x="40" y="86" width="40" height="9" rx="4.5" fill="#C9CCD6" ${o(2)}/><rect x="66" y="104" width="14" height="10" rx="2" fill="#4EA8DE" ${o(1.4)}/><circle cx="48" cy="109" r="5" fill="#F25F4C" ${o(1.4)}/>`,
+              face:`<circle cx="60" cy="54" r="43" fill="#BDE3FF" fill-opacity=".22" ${o(3)}/>${shine('M30 36 q10 -16 28 -20', 4.5)}${spark(104, 18)}${spark(14, 100, .7)}` },
+  driver:   { style:'short', shirt:'#8FD3FE', bg:'#DDE4FF', grin:true,
+              face:`<path d="M28 40 C28 14 92 14 92 40 Z" fill="#4E6FB8" ${o()}/><path d="M28 40 Q62 34 98 44 Q62 50 28 42 Z" fill="#2B3F8C" ${o(2)}/>`,
+              body:`<circle cx="60" cy="114" r="19" fill="none" stroke="${OL}" stroke-width="10"/><circle cx="60" cy="114" r="19" fill="none" stroke="#5A6390" stroke-width="5.5"/><path d="M41 114 H79 M60 114 V126" stroke="#5A6390" stroke-width="5"/><circle cx="60" cy="114" r="5.5" fill="#FFC93C" ${o(1.4)}/>` },
+  artist:   { style:'pigtails', hair:'#6B3E26', shirt:'#8E5BD9', bg:'#EDE3FF',
+              face:`<ellipse cx="52" cy="24" rx="32" ry="12" transform="rotate(-10 52 24)" fill="#E8413C" ${o()}/><path d="M50 13 l-1 -6" ${o(3)}/>`,
+              body:`<path d="M62 102 C62 90 94 88 98 102 C102 116 86 124 76 118 C72 116 74 110 68 112 C62 114 62 106 62 102 Z" fill="#F6C89F" ${o(2)}/><circle cx="72" cy="100" r="3.4" fill="#F25F4C"/><circle cx="82" cy="97" r="3.4" fill="#4EA8DE"/><circle cx="91" cy="103" r="3.4" fill="#FFC93C"/><circle cx="88" cy="112" r="3.4" fill="#3BB273"/>` },
+  scientist:{ style:'curly', hair:'#6B3E26', shirt:'#FFFFFF', bg:'#E3F3FF',
+              face:`<rect x="33" y="33" width="23" height="13" rx="6.5" fill="#8FD3FE" ${o(2)}/><rect x="64" y="33" width="23" height="13" rx="6.5" fill="#8FD3FE" ${o(2)}/><path d="M56 39 H64" ${o(2)}/>`,
+              body:`<path d="M50 90 L60 108 L70 90" fill="#4EA8DE" ${o(2)}/><rect x="86" y="88" width="10" height="14" rx="2" fill="#fff" ${o(2)}/><path d="M87 101 L76 121 H106 L95 101 Z" fill="#7CE0A3" ${o(2)}/><circle cx="88" cy="114" r="2.4" fill="#fff"/><circle cx="94" cy="109" r="1.6" fill="#fff"/>` },
+  mail:     { style:'short', hair:'#4A2A20', shirt:'#3BB273', bg:'#E3F4E8', grin:true,
+              face:`<path d="M28 40 C28 14 92 14 92 40 Z" fill="#2E8B57" ${o()}/><path d="M28 40 Q62 34 98 44 Q62 50 28 42 Z" fill="#1F6B42" ${o(2)}/>`,
+              body:`<path d="M34 94 L84 126" stroke="#8B5A2B" stroke-width="6"/><rect x="62" y="98" width="32" height="21" rx="3" fill="#fff" ${o(2)}/><path d="M62 98 L78 110 L94 98" fill="none" ${o(2)}/>` },
+  singer:   { style:'pigtails', hair:'#4A2A20', shirt:'#F25F4C', bg:'#FBE1EE', grin:true,
+              face:`<ellipse cx="102" cy="38" rx="5" ry="4" fill="#8E5BD9" ${o(1.4)}/><path d="M106.5 37 V18 Q112 20 114 26" fill="none" ${o(2.2)}/><ellipse cx="14" cy="34" rx="4.4" ry="3.6" fill="#FF8FB8" ${o(1.4)}/><path d="M18 33 V16 Q23 18 25 23" fill="none" ${o(2)}/>`,
+              body:`<rect x="72" y="98" width="8" height="26" rx="3" fill="#5A6390" ${o(2)}/><circle cx="76" cy="93" r="8" fill="#C9CCD6" ${o(2)}/><path d="M71 91 h10 M71 95 h10" stroke="#9AA0A6" stroke-width="1.4"/>` },
+  fisher:   { style:'short', hair:'#4A2A20', shirt:'#2E8B9E', bg:'#DDF1F5', grin:true,
+              face:`<path d="M30 40 C30 14 90 14 90 40 Z" fill="#FFC93C" ${o()}/><path d="M16 44 Q60 30 104 44 L98 50 Q60 40 22 50 Z" fill="#FFC93C" ${o()}/>`,
+              body:`<path d="M60 110 C68 98 88 98 94 110 C88 122 68 122 60 110 Z" fill="#4EA8DE" ${o(2)}/><path d="M94 110 L108 101 V119 Z" fill="#4EA8DE" ${o(2)}/><circle cx="69" cy="108" r="2.2" fill="${OL}"/><path d="M78 104 q3 6 0 12" fill="none" stroke="#2E7BB8" stroke-width="2"/>` },
+  dentist:  { style:'ponytail', hair:'#6B3E26', shirt:'#FFFFFF', bg:'#DFF3FF',
+              body:`<path d="M50 90 L60 104 L70 90" fill="#7CE0A3" ${o(2)}/><g transform="translate(30 94) scale(.25)">${PART.tooth()}</g><rect x="82" y="92" width="7" height="32" rx="3.5" fill="#4EA8DE" ${o(2)}/><rect x="79" y="82" width="13" height="12" rx="3" fill="#fff" ${o(2)}/><path d="M82 82 v-4 M85.5 82 v-4 M89 82 v-4" stroke="#8FD3FE" stroke-width="2.4" stroke-linecap="round"/>` },
+  baker:    { style:'short', hair:'#6B3E26', shirt:'#E0A458', bg:'#F3E6D8', grin:true,
+              face:`<path d="M28 40 C16 30 26 6 44 14 C50 2 70 2 76 14 C94 6 104 30 92 40 Z" fill="#FFF4E0" ${o()}/>`,
+              body:`<path d="M42 100 H78 V124 H42 Z" fill="#fff" ${o(2)}/><path d="M62 106 C62 94 98 92 100 106 V120 H62 Z" fill="#E0A458" ${o(2)}/><path d="M71 100 l4 6 M81 98 l4 6 M90 100 l3 5" stroke="#B07A4A" stroke-width="2.4" stroke-linecap="round"/>` },
 };
 const ART = {
   'g-family': () => svgA(`<g transform="translate(-8 18) scale(.62)">${person(PEOPLE.dad)}</g><g transform="translate(54 18) scale(.62)">${person(PEOPLE.mom)}</g><g transform="translate(26 50) scale(.54)">${person(PEOPLE.lilsis)}</g>${spark(60, 22)}`, '#FFF2C7'),
@@ -683,11 +775,16 @@ function countHTML(n){
     return i < 0 ? '<span></span>' : `<span style="--i:${i}">${emo(f)}</span>`;
   }).join('')}</div>`;
 }
-const picHTML = w => w.pic.startsWith('svg:') ? artHTML(w.pic.slice(4))
+/* ABC: capital + small letter, with a little picture of a word that starts with it */
+const LETTER_PIC = { A:'🍎', B:'⚽', C:'🐱', D:'🐶', E:'🥚', F:'🐟', G:'🍇', H:'🎩', I:'🍦', J:'🧃', K:'🪁', L:'🦁', M:'🐵',
+  N:'👃', O:'🍊', P:'🐷', Q:'👸', R:'🐰', S:'☀️', T:'🐯', U:'☂️', V:'🎻', W:'🍉', X:'🦊', Y:'🪀', Z:'🦓' };
+const LETTER_COL = ['#F25F4C', '#FF8C2B', '#3BB273', '#3A86FF', '#8E5BD9', '#E85D9E'];
+const picHTML = w => w.letter ? `<div class="letter-pic" aria-hidden="true" style="--lcol:${LETTER_COL[w.letter.charCodeAt(0) % 6]}"><span class="up">${w.letter}</span><span class="lo">${w.letter.toLowerCase()}</span><span class="ex">${emo(LETTER_PIC[w.letter])}</span></div>`
+  : w.pic.startsWith('svg:') ? artHTML(w.pic.slice(4))
   : w.color ? `<div class="blob" style="background:${w.pic}"></div>`
   : w.num ? `<div class="num-pic" aria-hidden="true"><div class="num">${w.num}</div>${countHTML(w.num)}</div>`
   : `<div class="pic" aria-hidden="true">${emo(w.pic)}</div>`;
-const wordsHTML = w => `<div class="words ${active().length===1?'solo':''}">${active().map(l =>
+const wordsHTML = w => `<div class="words ${active().length===1?'solo':''}">${active().filter((l, i, a) => a.findIndex(m => w[m].w === w[l].w) === i).map(l =>
   `<div class="wd"><span class="w t-${l}" style="--lc:${LANGS[l].color}">${w[l].w}</span>${w[l].r ? `<span class="r">${w[l].r}</span>` : ''}</div>`).join('')}</div>`;
 const label = key => active().map(l => `<span class="t-${l}">${LANGS[l].ui[key]}</span>`).join(' ');
 
@@ -729,9 +826,55 @@ function loadPack(l, pack){ // one file per language per topic, plus a "common" 
 }
 function loadClips(l){ loadPack(l, 'common'); loadPack(l, state.topic); }
 const loadTopicClips = () => active().forEach(loadClips);
+/* ---------- background music: an original, gentle music-box tune played live with Web Audio (no music files) ----------
+   It plays softly, dips while a word is being spoken, and pauses when the page is hidden. */
+const MUSIC = (() => {
+  const BPM = 100, EIGHTH = 60 / BPM / 2, BASE = 0.09, DUCKED = 0.025;
+  // 8 bars of eighth notes (MIDI numbers, 0 = rest) over C – F – G – C – Am – F – G – C
+  const MEL = [72,0,76,0,79,0,76,0,  77,0,81,0,79,77,76,0,  74,0,79,0,83,0,79,0,  76,74,72,0,72,0,0,0,
+               76,0,72,0,69,0,72,0,  77,0,76,0,74,0,72,0,   74,76,77,79,77,0,74,0, 72,0,79,0,72,0,0,0];
+  const ROOT = [48,53,55,48,45,53,55,48];
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  let ctx = null, master = null, timer = null, step = 0, next = 0, on = false, ducked = false;
+  function tone(f, t, len, vol, type){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + len + 0.05);
+  }
+  function tick(){
+    while (next < ctx.currentTime + 0.25){
+      const m = MEL[step], bar = Math.floor(step / 8);
+      if (m) { tone(hz(m), next, 1.1, 0.5, 'sine'); tone(hz(m) * 2, next, 0.35, 0.12, 'sine'); } // music-box bell
+      if (step % 8 === 0) tone(hz(ROOT[bar]), next, 1.2, 0.32, 'triangle');                    // soft bass
+      if (step % 8 === 4) tone(hz(ROOT[bar] + 7), next, 1.0, 0.22, 'triangle');
+      next += EIGHTH; step = (step + 1) % MEL.length;
+    }
+  }
+  function level(){ if (master) master.gain.setTargetAtTime(on ? (ducked ? DUCKED : BASE) : 0.0001, ctx.currentTime, 0.12); }
+  return {
+    get on(){ return on; },
+    start(){
+      try {
+        if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.0001; master.connect(ctx.destination); }
+        if (ctx.state === 'suspended') ctx.resume();
+        on = true; level();
+        if (!timer) { next = ctx.currentTime + 0.1; timer = setInterval(tick, 60); }
+      } catch(e) {}
+    },
+    stop(){ on = false; level(); clearInterval(timer); timer = null; },
+    duck(d){ ducked = d; level(); },
+    pause(p){ try { if (ctx) p ? ctx.suspend() : (on && ctx.resume()); } catch(e) {} },
+  };
+})();
+document.addEventListener('visibilitychange', () => MUSIC.pause(document.hidden));
+
 const player = new Audio();
 let sayToken = 0;
 function stopAll(){
+  MUSIC.duck(false);
   sayToken++;
   try { player.pause(); } catch(e) {}
   try { speechSynthesis.cancel(); } catch(e) {}
@@ -739,10 +882,10 @@ function stopAll(){
 /* 台語 "baby voice" (Cartoon mode). The dictionary files stay unchanged (CC BY-ND);
    the cute sound comes from playing them a little faster with the pitch allowed to rise. */
 const TW_BABY_RATE = 1.28;
-function playClip(src, tok, rate = 1){
+function playClip(src, tok, rate = 1, gap = 220){
   return new Promise(res => {
     if (tok !== sayToken) return res();
-    player.onended = () => setTimeout(res, 220); // a breath between words so they don't run together
+    player.onended = () => setTimeout(res, gap); // a breath between words; none inside one word made of two recordings
     player.onerror = () => res();
     player.src = src;
     player.preservesPitch = player.mozPreservesPitch = player.webkitPreservesPitch = rate === 1;
@@ -765,21 +908,24 @@ function speakTTS(text, l, tok){
     } catch(e) { res(); }
   });
 }
-async function say(parts){ // [[text, langId], ...] spoken one after another
+async function say(parts){ // [[text, langId, gapAfter?], ...] spoken one after another
   stopAll();
   const tok = sayToken;
-  for (const [text, l] of parts){
+  MUSIC.duck(true);
+  for (const [text, l, gap = 220] of parts){
     if (tok !== sayToken) return;
     const useClip = state.voice === 'cute' || l === 'tw';
     const clip = useClip && CLIPS[l] && CLIPS[l][text];
     const rate = l === 'tw' && state.voice === 'cute' ? TW_BABY_RATE : 1;
-    if (clip) { for (const src of [].concat(clip)) await playClip(src, tok, rate); }
+    if (clip) { const list = [].concat(clip); for (let i = 0; i < list.length; i++) await playClip(list[i], tok, rate, i < list.length - 1 ? 0 : gap); }
     else await speakTTS(text, l, tok);
   }
+  if (tok === sayToken) MUSIC.duck(false);
+  return tok === sayToken;
 }
 const sayEach = fn => say(active().map(l => [fn(l), l]));
-/* phrases: 台語 speaks just the word, since recordings exist only for words */
-const spoken = (l, phrase, word) => LANGS[l].wordOnly ? word : phrase;
+/* questions: 台語 has recordings of words, not sentences, so it says the word, then the recorded 佇佗位 straight after */
+const askParts = (w, l) => LANGS[l].wordOnly ? [[w[l].w, l, 0], [LANGS[l].ask, l]] : [[question(w, l), l]];
 
 /* ---------- chrome ---------- */
 function renderLangs(){
@@ -789,10 +935,32 @@ function renderLangs(){
 function renderModes(){
   $('#m-explore').innerHTML = `${emo('👀')} ${label('look')}`;
   $('#m-quiz').innerHTML = `${emo('🔍')} ${label('find')}`;
+  $('#auto').innerHTML = `${autoOn ? '⏹' : '▶'} ${label('auto')}`;
+  $('#auto').setAttribute('aria-pressed', autoOn);
+  $('#auto').hidden = state.mode !== 'explore';
 }
+
+/* ---------- read all: speaks every card of the topic in turn; any tap stops it ---------- */
+let autoOn = false;
+function stopAuto(){ if (!autoOn) return; autoOn = false; renderModes(); }
+async function autoRead(){
+  autoOn = true; renderModes();
+  const tiles = [...stage.querySelectorAll('.tile')];
+  for (const tile of tiles){
+    if (!autoOn || !tile.isConnected) break;
+    const w = topic().words[+tile.dataset.i];
+    tile.scrollIntoView({ block:'nearest', behavior:'smooth' });
+    tile.classList.remove('talking'); void tile.offsetWidth; tile.classList.add('talking');
+    const done = await say(active().map(l => [w[l].w, l]));
+    if (!done) break;
+    await new Promise(r => setTimeout(r, 450));
+  }
+  stopAuto();
+}
+$('#auto').onclick = () => { if (autoOn) { stopAuto(); stopAll(); } else autoRead(); };
 function renderTopics(){
   $('#topics').innerHTML = TOPICS.map(t =>
-    `<button class="chip" data-topic="${t.id}" aria-pressed="${t.id===state.topic}">${emo(t.icon)} ${active().map(l => `<span class="t-${l}">${t.name[l]}</span>`).join(' ')}</button>`).join('');
+    `<button class="chip" data-topic="${t.id}" aria-pressed="${t.id===state.topic}">${emo(t.icon)} ${active().filter((l, i, a) => a.findIndex(m => t.name[m] === t.name[l]) === i).map(l => `<span class="t-${l}">${t.name[l]}</span>`).join(' ')}</button>`).join('');
 }
 function renderChrome(){ renderLangs(); renderModes(); renderTopics(); }
 
@@ -800,7 +968,8 @@ $('#langs').addEventListener('click', e => {
   const b = e.target.closest('[data-lang]'); if (!b) return;
   const l = b.dataset.lang;
   if (state.langs.includes(l)) { if (state.langs.length === 1) return; state.langs = state.langs.filter(x => x !== l); }
-  else { state.langs = [...state.langs, l]; loadClips(l); say([[LANGS[l].wordOnly ? LANGS[l].cheers[0] : LANGS[l].name, l]]); }
+  else { state.langs = [...state.langs, l].slice(-MAX_LANGS); loadClips(l); say([[LANGS[l].wordOnly ? LANGS[l].cheers[0] : LANGS[l].name, l]]); }
+  stopAuto();
   try { localStorage.setItem('lw-langs', JSON.stringify(state.langs)); } catch(e) {}
   renderChrome();
   if (state.mode === 'explore') renderExplore(); else showRound(false);
@@ -821,7 +990,7 @@ function renderExplore(){
 /* ---------- quiz ---------- */
 function shuffle(a){ a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 let lastTarget = null, opts = [];
-const question = (w, l) => (w.color || w.num ? LANGS[l].which : LANGS[l].where)(w[l].w);
+const question = (w, l) => (w.color || w.num || w.letter ? LANGS[l].which : LANGS[l].where)(w[l].w);
 function newRound(){
   const words = topic().words;
   const pool = words.filter(w => w !== lastTarget);
@@ -850,7 +1019,7 @@ function showRound(speak){
   if (state.solved) addNext();
   if (speak) askAloud();
 }
-function askAloud(){ const t = state.target; sayEach(l => spoken(l, question(t, l), t[l].w)); }
+function askAloud(){ const t = state.target; say(active().flatMap(l => askParts(t, l))); }
 function addNext(){
   const next = document.createElement('button');
   next.className = 'chip next'; next.id = 'next'; next.innerHTML = `${label('next')} ➜`;
@@ -870,7 +1039,7 @@ function onChoice(btn){
     addNext();
   } else {
     btn.classList.remove('wrong'); void btn.offsetWidth; btn.classList.add('wrong');
-    say(active().flatMap(l => LANGS[l].retry ? [[w[l].w, l], [LANGS[l].retry, l]] : [[w[l].w, l]]));
+    say(active().flatMap(l => [[w[l].w, l], [LANGS[l].retry, l]]));
   }
 }
 function addStar(btn){
@@ -904,6 +1073,8 @@ stage.addEventListener('click', e => {
 });
 function setMode(m){
   state.mode = m;
+  if (autoOn) { stopAuto(); stopAll(); }
+  renderModes();
   $('#m-explore').setAttribute('aria-pressed', m==='explore');
   $('#m-quiz').setAttribute('aria-pressed', m==='quiz');
   render();
@@ -953,8 +1124,24 @@ if (fsSupported) {
 } else {
   $('#start-note').textContent = 'Turn your sound on 🔊 · Turn the screen sideways for bigger pictures';
 }
+/* background music on/off, remembered on this device (on by default) */
+let musicPref = true;
+try { musicPref = localStorage.getItem('lw-music') !== 'off'; } catch(e) {}
+function syncMusic(){
+  $('#music').setAttribute('aria-pressed', musicPref);
+  $('#music-label').textContent = musicPref ? 'Music' : 'Music off';
+}
+$('#music').onclick = () => {
+  musicPref = !musicPref;
+  try { localStorage.setItem('lw-music', musicPref ? 'on' : 'off'); } catch(e) {}
+  musicPref ? MUSIC.start() : MUSIC.stop();
+  syncMusic();
+};
+syncMusic();
+
 $('#play').onclick = () => {
   if (fsSupported) enterFs();
+  if (musicPref) MUSIC.start(); // browsers only allow sound to start after a tap
   $('#start').hidden = true;
   const t = topic(); sayEach(l => t.name[l]);
 };
