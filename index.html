@@ -120,8 +120,12 @@ a { color: inherit; }
 .topbar .row { flex-wrap: nowrap; gap: 6px; }
 .topbar .mode, .topbar .auto { font-size: clamp(.8rem, 3.3vw, 1.15rem); padding: 6px clamp(8px, 2.4vw, 16px); white-space: nowrap; flex-wrap: nowrap; }
 /* small phones: the mode buttons show the first language only, so they fit on one line */
-@media (max-width: 420px) { .topbar .mode span + span, .topbar .auto span + span, .topbar .mode .emo { display: none; } }
-.topbar .row { flex-wrap: wrap; } /* never push the page sideways */
+/* the four modes and ▶ Read all always sit on ONE row: each shows the first language only,
+   and on narrower screens the little icons are dropped too */
+.topbar .mode span + span, .topbar .auto span + span { display: none; }
+@media (max-width: 620px) { .topbar .mode .emo { display: none; } }
+@media (max-width: 390px) { .topbar .row { gap: 4px; } .topbar .mode, .topbar .auto { padding: 5px 7px; font-size: .78rem; box-shadow: 2px 2px 0 var(--ink); } }
+.topbar .row { flex-wrap: wrap; } /* safety: never push the page sideways */
 .lang .dot { width: .7em; height: .7em; border-radius: 50%; background: var(--dot); border: 2px solid currentColor; }
 
 /* language-specific type */
@@ -181,13 +185,53 @@ a { color: inherit; }
 .solo .wd .w { font-size: clamp(1.6rem, 5vw, 2rem); }
 .tile.talking { animation: bounce .6s ease; border-color: var(--tomato); }
 
+/* ---- stars, sticker book, celebration ---- */
+button.stars { cursor: pointer; color: var(--ink); background: #FFF2C7; }
+.book-card { gap: 12px; max-width: 620px; max-height: calc(100vh - 32px); overflow-y: auto; }
+.book-progress { width: 100%; display: flex; flex-direction: column; gap: 6px; font-weight: 800; font-family: var(--f-display); font-size: 1.1rem; }
+.book-bar { height: 22px; background: #FFF2C7; border: 3px solid var(--ink); border-radius: 999px; overflow: hidden; }
+.book-fill { height: 100%; background: #FFD23F; transition: width .5s; }
+.book-grid { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+@media (min-width: 560px) { .book-grid { grid-template-columns: repeat(6, minmax(0,1fr)); } }
+.stk { position: relative; aspect-ratio: 1; border: 3px solid var(--ink); border-radius: 18px; background: #FFE9A8; display: flex; align-items: center; justify-content: center; font-size: clamp(2rem, 9vw, 2.8rem); }
+.stk.locked { background: #FFF2C7; border-style: dashed; font-size: 1.4rem; }
+.stk .lot-box { inset: 8%; }
+.stk.lot-on > .emo { visibility: hidden; }
+.stk .emo { width: 1em; height: 1em; display: block; }
+.grownups { width: 100%; border-top: 3px dashed var(--ink); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.grownups-title { margin: 0; font-weight: 800; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; }
+.grownups-stats { margin: 0; font-weight: 700; }
+.book-reset { background: #FFE9A8; font-size: .95rem; }
+.book-confirm { margin: 0; font-weight: 700; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; }
+#book-yes { background: var(--tomato); color: #fff; }
+.party { z-index: 40; }
+.party-card { gap: 10px; }
+.party-sticker { position: relative; width: clamp(140px, 40vw, 200px); height: clamp(140px, 40vw, 200px); font-size: clamp(120px, 36vw, 180px); display: flex; align-items: center; justify-content: center; animation: bounce 1.2s ease-in-out infinite; }
+.party-sticker .emo { width: 1em; height: 1em; display: block; }
+.party-sticker.lot-on > .emo { visibility: hidden; }
+.confetti { position: fixed; top: -24px; width: 12px; height: 16px; border-radius: 3px; z-index: 45; pointer-events: none; animation: confetti-fall 2.4s linear forwards; }
+@keyframes confetti-fall { to { transform: translateY(110vh) rotate(720deg); } }
+
 /* ---- share ---- */
 .share-btn { background: #FFD23F; }
 .share-card { gap: 14px; }
+.share-title [class^="t-"], .book-progress [class^="t-"] { display: inline-block; } /* keep each language's words together */
 .share-title { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: clamp(1.5rem, 6vw, 2rem); line-height: 1.15; }
 .share-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; width: 100%; }
 .sh { justify-content: center; text-decoration: none; font-size: 1.15rem; padding: 10px 12px; color: var(--ink); }
 .sh-native { grid-column: 1 / -1; background: var(--tomato); color: #fff; }
+.sh-ig { background: linear-gradient(90deg, #FFC46B, #FF8DB4, #C3A1FF); } .sh-xhs { background: #FF9A9A; }
+.title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.me-btn { padding: 3px 12px 3px 3px; background: #FFD23F; font-size: .95rem; }
+.me-btn img { width: 34px; height: 34px; border-radius: 50%; display: block; }
+.me-card { gap: 10px; max-height: calc(100vh - 32px); overflow-y: auto; }
+.me-avatar { width: clamp(120px, 38vw, 160px); height: auto; border-radius: 50%; }
+.me-text { margin: 0; font-weight: 700; line-height: 1.45; }
+.me-small { font-size: .95rem; }
+.me-copy { margin: 0; font-size: .8rem; font-weight: 700; }
+.soon { font-size: .75rem; font-weight: 800; background: var(--ink); color: #FFD23F; border-radius: 999px; padding: 0 8px; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; background: var(--ink); color: #FFD23F;
+  font-weight: 800; padding: 10px 18px; border-radius: 999px; max-width: calc(100% - 32px); text-align: center; box-shadow: 3px 3px 0 #FFD23F; }
 .sh-wa { background: #7BE3A0; } .sh-line { background: #9BE89B; } .sh-fb { background: #A9C8FF; } .sh-tg { background: #9FDBFF; }
 .sh-copy { grid-column: 1 / -1; background: #FFD23F; }
 .share-url { margin: 0; font-size: .95rem; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
@@ -357,7 +401,7 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
 }
 .start-card {
   background: var(--card); border: 4px solid var(--ink); border-radius: 32px; box-shadow: 8px 8px 0 var(--ink);
-  padding: clamp(20px, 5vw, 40px); max-width: 560px; width: 100%;
+  padding: clamp(20px, 5vw, 40px); max-width: 560px; width: 100%; box-sizing: border-box;
   display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
 }
 .start-pics { font-size: clamp(2.6rem, 10vw, 4rem); line-height: 1; animation: bounce 1.6s ease-in-out infinite; }
@@ -395,6 +439,33 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
   </div>
 </div>
 
+<!-- sticker book: one moving sticker for every 10 stars, plus the grown-ups' corner -->
+<div class="start" id="book" hidden role="dialog" aria-modal="true" aria-labelledby="book-title">
+  <div class="start-card book-card">
+    <h2 id="book-title" class="share-title"><span data-emo="📒">📒</span> <span id="book-name"></span></h2>
+    <div class="book-progress"><span id="book-next"></span><div class="book-bar"><div class="book-fill" id="book-fill"></div></div></div>
+    <div class="book-grid" id="book-grid"></div>
+    <div class="grownups">
+      <p class="grownups-title">For grown-ups</p>
+      <p class="grownups-stats" id="book-stats"></p>
+      <button class="chip book-reset" id="book-reset">↺ Start again for a new child</button>
+      <p class="book-confirm" id="book-confirm" hidden>Reset all stars and stickers on this device?
+        <button class="chip" id="book-yes">Yes, reset</button> <button class="chip" id="book-no">Keep them</button></p>
+    </div>
+    <button class="chip share-close" id="book-close">✕ Close</button>
+  </div>
+</div>
+
+<!-- celebration when a new sticker is earned -->
+<div class="start party" id="party" hidden role="dialog" aria-modal="true" aria-labelledby="party-title">
+  <div class="start-card party-card">
+    <h2 id="party-title" class="share-title"></h2>
+    <div class="party-sticker" id="party-sticker"></div>
+    <p class="start-langs" id="party-sub"></p>
+    <button class="chip play" id="party-ok"></button>
+  </div>
+</div>
+
 <!-- share with friends: the phone's own share sheet when it has one, plus direct buttons -->
 <div class="start" id="share" hidden role="dialog" aria-modal="true" aria-labelledby="share-title">
   <div class="start-card share-card">
@@ -402,6 +473,8 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
     <p class="start-langs">Free for every family. Send the link to friends, family or your child's teacher.</p>
     <div class="share-grid">
       <button class="chip sh sh-native" id="sh-native" hidden>📲 Share…</button>
+      <button class="chip sh sh-ig" id="sh-ig">Instagram</button>
+      <button class="chip sh sh-xhs" id="sh-xhs">小红书</button>
       <a class="chip sh sh-wa" id="sh-wa" target="_blank" rel="noopener">WhatsApp</a>
       <a class="chip sh sh-line" id="sh-line" target="_blank" rel="noopener">LINE</a>
       <a class="chip sh sh-fb" id="sh-fb" target="_blank" rel="noopener">Facebook</a>
@@ -409,16 +482,34 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
       <button class="chip sh sh-copy" id="sh-copy">🔗 Copy link</button>
     </div>
     <p class="share-url" id="share-url"></p>
-    <div class="maker" id="maker" hidden></div>
     <button class="chip share-close" id="share-close">✕ Close</button>
   </div>
 </div>
 
+<!-- the maker: who made the game, and where to follow -->
+<div class="start" id="me-card" hidden role="dialog" aria-modal="true" aria-labelledby="me-title">
+  <div class="start-card me-card">
+    <img class="me-avatar" src="little-words-img/jack-avatar.png" alt="Jack's drawing of himself">
+    <h2 id="me-title" class="share-title">Hi, I'm Jack! 👋 <span class="t-zh">我是 Jack！</span></h2>
+    <p class="me-text">I made Little Words for my family and yours: free, no ads, in 5 languages.</p>
+    <p class="me-text me-small">Follow for new words, games and updates:</p>
+    <div class="share-grid" id="me-links"></div>
+    <button class="chip sh sh-copy" id="me-share">📤 Share the game</button>
+    <p class="me-copy">© 2026 Jack (MagisterMitto). Drawings, music and game design: all rights reserved.</p>
+    <button class="chip share-close" id="me-close">✕ Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
 <div class="wrap">
   <header>
-    <h1>Little Words<span class="han">小小词语</span></h1>
+    <div class="title-row">
+      <h1>Little Words<span class="han">小小词语</span></h1>
+      <button class="chip me-btn" id="me-btn" aria-haspopup="dialog"><img src="little-words-img/jack-avatar.png" alt=""> Made by Jack</button>
+    </div>
     <div class="row">
-      <div class="stars" id="stars" aria-live="polite">⭐ 0</div>
+      <button class="stars" id="stars" aria-haspopup="dialog" aria-label="Stars and sticker book">⭐ 0</button>
       <button class="chip fs-btn" id="music" aria-pressed="true" aria-label="Background music"><span class="ico ico-bob" data-emo="🎵">🎵</span> <span id="music-label">Music</span></button>
       <button class="chip fs-btn" id="motion" aria-pressed="true" aria-label="Moving pictures"><span class="ico ico-twinkle" data-emo="✨">✨</span> <span id="motion-label">Moving</span></button>
       <button class="chip fs-btn share-btn" id="share-btn" aria-haspopup="dialog"><span data-emo="📤">📤</span> Share</button>
@@ -467,8 +558,9 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
     <button class="chip" data-voice="cute" aria-pressed="true"><span data-emo="🐣">🐣</span> Cartoon</button>
     <button class="chip" data-voice="normal" aria-pressed="false"><span data-emo="🙂">🙂</span> Device voice</button>
   </div>
-  <p class="parents"><b>For grown-ups:</b> turn the sound on and pick one or two languages at the top (picking a third swaps out the first one). Each card is spoken in the languages you pick, in that order. Start in <b>Learn</b> and tap pictures together, or press <b>▶ Read all</b> to hear every card in the topic, then try <b>Find it</b>. <b>Match</b> is a memory game: all cards are face down, and children turn over two at a time to find the same picture (start with 3 pairs). <b>Connect</b> (連一連) shows pictures on one side and their words on the other: draw a line from each picture to its word, or tap one then the other. Start with 2 choices for younger players. <b>Cartoon</b> plays recorded voices for Chinese, English, Japanese and Korean, so they sound the same on every device. <b>台語</b> plays native-speaker recordings of each word, in a cute baby voice when Cartoon is on; questions are spoken as the word followed by the recorded phrase 佇佗位 (where is it?). A few modern foods with no 台語 dictionary entry (pizza, hamburger, cheese, sandwich, blueberries, avocado) and race car are said in Taiwan Mandarin, as Taiwanese speakers usually do, and so are the ABC letters. Gentle background music plays and goes quiet while words are spoken; tap <b>🎵 Music</b> at the top to turn it off (on iPhone and iPad, music needs the side silent switch off). <b>Device voice</b> uses your device's own speech; if a language stays silent there, add its voice in your device's speech settings.</p>
-  <p class="parents">台語 text and recordings: <a href="https://sutian.moe.edu.tw/" target="_blank" rel="noopener">教育部《臺灣台語常用詞辭典》</a>, used under <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener">CC BY-ND 3.0 TW</a>.
+  <p class="parents"><b>For grown-ups:</b> turn the sound on and pick one or two languages at the top (picking a third swaps out the first one). Each card is spoken in the languages you pick, in that order. Every 10 ⭐ earned in the games unlocks a moving sticker: tap the ⭐ counter at the top to open the sticker book (with today's stars and a reset button for grown-ups). Start in <b>Learn</b> and tap pictures together, or press <b>▶ Read all</b> to hear every card in the topic, then try <b>Find it</b>. <b>Match</b> is a memory game: all cards are face down, and children turn over two at a time to find the same picture (start with 3 pairs). <b>Connect</b> (連一連) shows pictures on one side and their words on the other: draw a line from each picture to its word, or tap one then the other. Start with 2 choices for younger players. <b>Cartoon</b> plays recorded voices for Chinese, English, Japanese and Korean, so they sound the same on every device. <b>台語</b> plays native-speaker recordings of each word, in a cute baby voice when Cartoon is on; questions are spoken as the word followed by the recorded phrase 佇佗位 (where is it?). A few modern foods with no 台語 dictionary entry (pizza, hamburger, cheese, sandwich, blueberries, avocado) and race car are said in Taiwan Mandarin, as Taiwanese speakers usually do, and so are the ABC letters. Gentle background music plays and goes quiet while words are spoken; tap <b>🎵 Music</b> at the top to turn it off (on iPhone and iPad, music needs the side silent switch off). <b>Device voice</b> uses your device's own speech; if a language stays silent there, add its voice in your device's speech settings.</p>
+  <p class="parents"><b>Little Words © 2026 Jack (MagisterMitto).</b> Drawings, music and game design: all rights reserved.
+    台語 text and recordings: <a href="https://sutian.moe.edu.tw/" target="_blank" rel="noopener">教育部《臺灣台語常用詞辭典》</a>, used under <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener">CC BY-ND 3.0 TW</a>.
     Pictures: <a href="https://github.com/googlefonts/noto-emoji" target="_blank" rel="noopener">Google Noto Emoji</a> (Apache 2.0) and <a href="https://googlefonts.github.io/noto-emoji-animation/" target="_blank" rel="noopener">Noto Animated Emoji</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), played with lottie-web (MIT). Voices: Microsoft Edge neural voices.</p>
 </div>
 
@@ -1038,17 +1130,90 @@ function loadAnim(id){
 const seen = 'IntersectionObserver' in window ? new IntersectionObserver(list => list.forEach(e => {
   const a = e.target._anim; if (a) e.isIntersecting ? a.play() : a.pause();
 }), { rootMargin: '80px' }) : null;
-function mountAnims(){
+function mountAnims(root = stage, list = LIVE, always = false){ // always: play straight away (sticker book, celebration)
   if (STILL || !window.lottie) return;
-  stage.querySelectorAll('[data-anim]:not(.lot)').forEach(el => {
+  root.querySelectorAll('[data-anim]:not(.lot)').forEach(el => {
     const data = ANIM[el.dataset.anim]; if (!data) return;
     el.classList.add('lot');
     const box = document.createElement('div'); box.className = 'lot-box'; el.appendChild(box);
-    const a = lottie.loadAnimation({ container: box, renderer: 'svg', loop: true, autoplay: !seen, animationData: JSON.parse(data) });
+    const a = lottie.loadAnimation({ container: box, renderer: 'svg', loop: true, autoplay: always || !seen, animationData: JSON.parse(data) });
     a.addEventListener('DOMLoaded', () => el.classList.add('lot-on')); // hide the still picture once the moving one is drawn
-    el._anim = a; LIVE.push(a); if (seen) seen.observe(el);
+    el._anim = a; list.push(a); if (seen && !always) seen.observe(el);
   });
 }
+/* ---------- stars → stickers ---------- */
+const STICKERS = ['🦄', '🦋', '🐬', '🐙', '🦖', '🐧', '🐝', '🐌', '🦉', '🌈', '🚀', '🐼'];
+const STICKER_UI = {
+  zh: { book:'我的贴纸', more:n => `再 ${n} 颗星`, done:'全部集齐了！', got:'新贴纸！', yay:'耶！' },
+  tw: { book:'我的貼紙', more:n => `閣 ${n} 粒星`, done:'攏總收集好矣！', got:'新貼紙！', yay:'讚！' },
+  en: { book:'My stickers', more:n => `${n} more ⭐`, done:'Book complete!', got:'New sticker!', yay:'Yay!' },
+  ja: { book:'シールちょう', more:n => `あと ${n} こ`, done:'ぜんぶ あつめたね！', got:'あたらしいシール！', yay:'やったー！' },
+  ko: { book:'내 스티커', more:n => `별 ${n}개 더`, done:'다 모았어요!', got:'새 스티커!', yay:'야호!' },
+};
+const sui = (key, ...a) => active().map(l => { const v = STICKER_UI[l][key]; return `<span class="t-${l}">${typeof v === 'function' ? v(...a) : v}</span>`; }).join(' ');
+const stickersGot = () => Math.min(STICKERS.length, Math.floor(state.stars / 10));
+const todayKey = () => new Date().toLocaleDateString('en-CA'); // the device's own calendar day
+function todayStars(){ try { const t = JSON.parse(localStorage.getItem('lw-today')); return t && t.d === todayKey() ? t.n : 0; } catch(e) { return 0; } }
+function addToday(){ try { localStorage.setItem('lw-today', JSON.stringify({ d: todayKey(), n: todayStars() + 1 })); } catch(e) {} }
+let stickerAnimsReady = null;
+function loadStickerAnims(){ // the moving versions of the stickers, loaded the first time the book or a celebration opens
+  if (STILL) return Promise.resolve();
+  if (!stickerAnimsReady) stickerAnimsReady = Promise.all([loadLottie(), fetch('little-words-img/anim-stickers.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))])
+    .then(([, d]) => { for (const [k, v] of Object.entries(d)) ANIM[k] = JSON.stringify(v); });
+  return stickerAnimsReady;
+}
+const BOOK_LIVE = [];
+function clearBookAnims(){ while (BOOK_LIVE.length) { try { BOOK_LIVE.pop().destroy(); } catch(e) {} } }
+function renderBook(){
+  const got = stickersGot(), left = 10 - state.stars % 10;
+  $('#book-name').innerHTML = sui('book');
+  $('#book-next').innerHTML = got >= STICKERS.length ? sui('done') : `${emo('⭐')} ${sui('more', left)}`;
+  $('#book-fill').style.width = got >= STICKERS.length ? '100%' : `${(state.stars % 10) * 10}%`;
+  clearBookAnims();
+  $('#book-grid').innerHTML = STICKERS.map((s, i) => i < got
+    ? `<div class="stk" data-anim="${s}">${emo(s)}</div>`
+    : `<div class="stk locked" aria-label="locked">${emo('🔒')}</div>`).join('');
+  $('#book-stats').textContent = `Today: ${todayStars()} ⭐ · Total: ${state.stars} ⭐ · Stickers: ${got} of ${STICKERS.length}`;
+  loadStickerAnims().then(() => mountAnims($('#book-grid'), BOOK_LIVE, true));
+}
+function openBook(){ $('#book-confirm').hidden = true; renderBook(); $('#book').hidden = false; $('#book-close').focus(); }
+function closeBook(){ $('#book').hidden = true; clearBookAnims(); $('#stars').focus(); }
+$('#stars').onclick = openBook;
+$('#book-close').onclick = closeBook;
+$('#book').addEventListener('click', e => { if (e.target.id === 'book') closeBook(); });
+$('#book-reset').onclick = () => { $('#book-confirm').hidden = false; };
+$('#book-no').onclick = () => { $('#book-confirm').hidden = true; };
+$('#book-yes').onclick = () => {
+  state.stars = 0;
+  try { localStorage.setItem('lw-stars', 0); localStorage.removeItem('lw-today'); } catch(e) {}
+  $('#stars').innerHTML = `${emo('⭐')} 0`;
+  $('#book-confirm').hidden = true; renderBook();
+};
+function confetti(){
+  if (STILL) return;
+  const colours = ['#F25F4C', '#FFD23F', '#3BB273', '#3A86FF', '#E85D9E', '#8E5BD9'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div'); c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw'; c.style.background = colours[i % colours.length];
+    c.style.animationDelay = (Math.random() * .8) + 's'; c.style.animationDuration = (2 + Math.random() * 1.2) + 's';
+    document.body.appendChild(c); setTimeout(() => c.remove(), 4200);
+  }
+}
+const PARTY_LIVE = [];
+function celebrate(i){
+  const s = STICKERS[i];
+  $('#party-title').innerHTML = `${emo('🎉')} ${state.stars} ${emo('⭐')}`;
+  $('#party-sub').innerHTML = sui('got');
+  $('#party-ok').innerHTML = sui('yay');
+  const box = $('#party-sticker'); box.className = 'party-sticker'; box.setAttribute('data-anim', s); box.innerHTML = emo(s);
+  $('#party').hidden = false; $('#party-ok').focus();
+  confetti();
+  say(active().map(l => [LANGS[l].cheers[0], l]));
+  loadStickerAnims().then(() => { while (PARTY_LIVE.length) PARTY_LIVE.pop().destroy(); mountAnims($('#party'), PARTY_LIVE, true); });
+}
+$('#party-ok').onclick = () => { $('#party').hidden = true; while (PARTY_LIVE.length) { try { PARTY_LIVE.pop().destroy(); } catch(e) {} } };
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#party').hidden) $('#party-ok').click(); else if (!$('#book').hidden) closeBook(); });
+
 function setStage(html){ // every redraw of the cards goes through here so old animations are cleaned up
   while (LIVE.length) { try { LIVE.pop().destroy(); } catch(e) {} }
   if (seen) seen.disconnect();
@@ -1340,6 +1505,8 @@ function onChoice(btn){
 function addStar(btn){
   state.stars++;
   try { localStorage.setItem('lw-stars', state.stars); } catch(e) {}
+  addToday();
+  if (state.stars % 10 === 0 && state.stars / 10 <= STICKERS.length) setTimeout(() => celebrate(state.stars / 10 - 1), 1600);
   const s = $('#stars'); s.innerHTML = `${emo('⭐')} ${state.stars}`;
   s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop');
   const r = btn.getBoundingClientRect();
@@ -1620,6 +1787,36 @@ $('#sh-copy').onclick = async () => {
     try { if (document.execCommand('copy')) done(); } catch(err) {}
   }
 };
+let toastTimer;
+function toast(msg){ $('#toast').textContent = msg; $('#toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 3600); }
+/* Instagram and 小红书 have no web "share" link, so copy the message + link, then open the app (or its website) to paste it */
+async function copyThenOpen(name, url){
+  const text = `${SHARE_TEXT} ${SHARE_URL}`;
+  let copied = false;
+  try { await navigator.clipboard.writeText(text); copied = true; } catch(e) {}
+  toast(copied ? `✓ Copied! Paste it in ${name}.` : `Copy the link below, then paste it in ${name}.`);
+  setTimeout(() => window.open(url, '_blank', 'noopener'), 700);
+}
+$('#sh-ig').onclick = () => copyThenOpen('Instagram', 'https://www.instagram.com/');
+$('#sh-xhs').onclick = () => copyThenOpen('小红书', 'https://www.xiaohongshu.com/');
+
+/* ---------- the maker ----------
+   Fill in the links once the accounts exist; empty ones show "soon". */
+const MAKER = { instagram: '', xiaohongshu: '', email: '' };
+function renderMaker(){
+  const link = (cls, label, href) => href
+    ? `<a class="chip sh ${cls}" href="${href}" target="_blank" rel="noopener">${label}</a>`
+    : `<button class="chip sh ${cls}" data-soon>${label} <span class="soon">soon</span></button>`;
+  $('#me-links').innerHTML = link('sh-ig', 'Instagram', MAKER.instagram) + link('sh-xhs', '小红书', MAKER.xiaohongshu)
+    + link('sh-copy me-mail', '✉️ Email me ideas', MAKER.email && `mailto:${MAKER.email}`);
+}
+renderMaker();
+$('#me-links').addEventListener('click', e => { if (e.target.closest('[data-soon]')) toast('Coming soon!'); });
+$('#me-btn').onclick = () => { $('#me-card').hidden = false; $('#me-close').focus(); };
+$('#me-close').onclick = () => { $('#me-card').hidden = true; $('#me-btn').focus(); };
+$('#me-card').addEventListener('click', e => { if (e.target.id === 'me-card') $('#me-card').hidden = true; });
+$('#me-share').onclick = () => { $('#me-card').hidden = true; $('#share').hidden = false; $('#share-close').focus(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#me-card').hidden) $('#me-card').hidden = true; });
 
 /* moving pictures on/off, remembered on this device (on by default) */
 function syncMotion(){
