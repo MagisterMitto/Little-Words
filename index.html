@@ -224,6 +224,18 @@ button.stars { cursor: pointer; color: var(--ink); background: #FFF2C7; }
 .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .me-btn { padding: 3px 12px 3px 3px; background: #FFD23F; font-size: .95rem; }
 .me-btn img { width: 34px; height: 34px; border-radius: 50%; display: block; }
+/* phones: title + "Made by Jack" on one row, then ⭐ 🎵 ✨ 📤 ⛶ as icons on one row (the red line still shows what is off) */
+@media (max-width: 600px) {
+  .title-row { flex-wrap: nowrap; gap: 8px; width: 100%; justify-content: space-between; }
+  h1 { font-size: clamp(1.25rem, 6.2vw, 1.7rem); white-space: nowrap; }
+  h1 .han { margin-left: .25em; }
+  .me-btn { font-size: .78rem; padding: 2px 9px 2px 2px; gap: 4px; white-space: nowrap; flex: none; }
+  .me-btn img { width: 26px; height: 26px; }
+  header > .row { flex-wrap: nowrap; gap: 6px; width: 100%; }
+  header > .row > * { flex: 1 1 0; justify-content: center; padding: 6px 4px; font-size: 1.05rem; }
+  #music-label, #motion-label, #fs-label, .share-btn .lbl { display: none; }
+  .stars { font-size: 1.05rem; padding: 4px 8px; }
+}
 .me-card { gap: 10px; max-height: calc(100vh - 32px); overflow-y: auto; }
 .me-avatar { width: clamp(120px, 38vw, 160px); height: auto; border-radius: 50%; }
 .me-text { margin: 0; font-weight: 700; line-height: 1.45; }
@@ -245,6 +257,21 @@ button.stars { cursor: pointer; color: var(--ink); background: #FFF2C7; }
 .mgrid.p3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
 @media (max-width: 640px) { .mgrid.p6 { grid-template-columns: repeat(3, minmax(0,1fr)); } .mgrid { gap: 10px; } }
 .mcard { min-height: clamp(130px, 24vw, 210px); padding: 10px 6px; }
+/* Match board is "locked": all cards fit on screen under the top bar, and swiping on it does not scroll the page */
+.mgrid { touch-action: none; overscroll-behavior: contain; }
+.match-bar { flex-wrap: nowrap; }
+@media (max-width: 600px) { .match-bar .again2 span + span { display: none; } .match-bar .chip { padding: 4px 11px; } }
+.mgrid.fit .mcard { min-height: 0; height: var(--mh); padding: 4px; overflow: hidden; }
+.mgrid.fit .mcard .pic { font-size: calc(var(--mh) * .34); }
+.mgrid.fit .mcard .art { width: calc(var(--mh) * .5); }
+.mgrid.fit .mcard .letter-pic .up { font-size: calc(var(--mh) * .3); }
+.mgrid.fit .mcard .letter-pic .lo { font-size: calc(var(--mh) * .24); }
+.mgrid.fit .mcard .num { font-size: calc(var(--mh) * .3); }
+.mgrid.fit .mcard .cnt, .mgrid.fit .mcard .frames { display: none; }
+.mgrid.fit .mcard .blob { width: calc(var(--mh) * .42); }
+.mgrid.fit .mcard .wd .w { font-size: clamp(.8rem, calc(var(--mh) * .11), 1.3rem); }
+.mgrid.fit .mcard .wd .r { display: none; }
+.mgrid.fit .mcard .m-front { gap: 2px; }
 .mcard .m-back {
   position: absolute; inset: 0; border-radius: inherit; display: flex; align-items: center; justify-content: center;
   font-size: clamp(2.4rem, 8vw, 3.6rem);
@@ -512,7 +539,7 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
       <button class="stars" id="stars" aria-haspopup="dialog" aria-label="Stars and sticker book">⭐ 0</button>
       <button class="chip fs-btn" id="music" aria-pressed="true" aria-label="Background music"><span class="ico ico-bob" data-emo="🎵">🎵</span> <span id="music-label">Music</span></button>
       <button class="chip fs-btn" id="motion" aria-pressed="true" aria-label="Moving pictures"><span class="ico ico-twinkle" data-emo="✨">✨</span> <span id="motion-label">Moving</span></button>
-      <button class="chip fs-btn share-btn" id="share-btn" aria-haspopup="dialog"><span data-emo="📤">📤</span> Share</button>
+      <button class="chip fs-btn share-btn" id="share-btn" aria-haspopup="dialog" aria-label="Share"><span data-emo="📤">📤</span> <span class="lbl">Share</span></button>
       <button class="chip fs-btn" id="fs" hidden aria-label="Full screen">⛶ <span id="fs-label">Full screen</span></button>
     </div>
   </header>
@@ -549,16 +576,12 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
 
   <main id="stage"></main>
 
-  <div class="row" role="group" aria-label="Number of choices">
-    <span class="label">Choices</span>
-    <button class="chip" data-n="2" aria-pressed="false">2</button>
-    <button class="chip" data-n="3" aria-pressed="true">3</button>
-    <button class="chip" data-n="4" aria-pressed="false">4</button>
-    <span class="label" style="margin-left:10px">Voice</span>
+  <div class="row" role="group" aria-label="Voice">
+    <span class="label">Voice</span>
     <button class="chip" data-voice="cute" aria-pressed="true"><span data-emo="🐣">🐣</span> Cartoon</button>
     <button class="chip" data-voice="normal" aria-pressed="false"><span data-emo="🙂">🙂</span> Device voice</button>
   </div>
-  <p class="parents"><b>For grown-ups:</b> turn the sound on and pick one or two languages at the top (picking a third swaps out the first one). Each card is spoken in the languages you pick, in that order. Every 10 ⭐ earned in the games unlocks a moving sticker: tap the ⭐ counter at the top to open the sticker book (with today's stars and a reset button for grown-ups). Start in <b>Learn</b> and tap pictures together, or press <b>▶ Read all</b> to hear every card in the topic, then try <b>Find it</b>. <b>Match</b> is a memory game: all cards are face down, and children turn over two at a time to find the same picture (start with 3 pairs). <b>Connect</b> (連一連) shows pictures on one side and their words on the other: draw a line from each picture to its word, or tap one then the other. Start with 2 choices for younger players. <b>Cartoon</b> plays recorded voices for Chinese, English, Japanese and Korean, so they sound the same on every device. <b>台語</b> plays native-speaker recordings of each word, in a cute baby voice when Cartoon is on; questions are spoken as the word followed by the recorded phrase 佇佗位 (where is it?). A few modern foods with no 台語 dictionary entry (pizza, hamburger, cheese, sandwich, blueberries, avocado) and race car are said in Taiwan Mandarin, as Taiwanese speakers usually do, and so are the ABC letters. Gentle background music plays and goes quiet while words are spoken; tap <b>🎵 Music</b> at the top to turn it off (on iPhone and iPad, music needs the side silent switch off). <b>Device voice</b> uses your device's own speech; if a language stays silent there, add its voice in your device's speech settings.</p>
+  <p class="parents"><b>For grown-ups:</b> turn the sound on and pick one or two languages at the top (picking a third swaps out the first one). Each card is spoken in the languages you pick, in that order. Every 10 ⭐ earned in the games unlocks a moving sticker: tap the ⭐ counter at the top to open the sticker book (with today's stars and a reset button for grown-ups). Start in <b>Learn</b> and tap pictures together, or press <b>▶ Read all</b> to hear every card in the topic, then try <b>Find it</b>. <b>Match</b> is a memory game: all cards are face down, and children turn over two at a time to find the same picture (start with 3 pairs). <b>Connect</b> (連一連) shows pictures on one side and their words on the other: draw a line from each picture to its word, or tap one then the other. In Find it, start with 2 choices for younger players (buttons at the top of the game). <b>Cartoon</b> plays recorded voices for Chinese, English, Japanese and Korean, so they sound the same on every device. <b>台語</b> plays native-speaker recordings of each word, in a cute baby voice when Cartoon is on; questions are spoken as the word followed by the recorded phrase 佇佗位 (where is it?). A few modern foods with no 台語 dictionary entry (pizza, hamburger, cheese, sandwich, blueberries, avocado) and race car are said in Taiwan Mandarin, as Taiwanese speakers usually do, and so are the ABC letters. Gentle background music plays and goes quiet while words are spoken; tap <b>🎵 Music</b> at the top to turn it off (on iPhone and iPad, music needs the side silent switch off). <b>Device voice</b> uses your device's own speech; if a language stays silent there, add its voice in your device's speech settings.</p>
   <p class="parents"><b>Little Words © 2026 Jack (MagisterMitto).</b> Drawings, music and game design: all rights reserved.
     台語 text and recordings: <a href="https://sutian.moe.edu.tw/" target="_blank" rel="noopener">教育部《臺灣台語常用詞辭典》</a>, used under <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener">CC BY-ND 3.0 TW</a>.
     Pictures: <a href="https://github.com/googlefonts/noto-emoji" target="_blank" rel="noopener">Google Noto Emoji</a> (Apache 2.0) and <a href="https://googlefonts.github.io/noto-emoji-animation/" target="_blank" rel="noopener">Noto Animated Emoji</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), played with lottie-web (MIT). Voices: Microsoft Edge neural voices.</p>
@@ -635,7 +658,7 @@ const TOPICS = [
     ['🥑','avocado','酪梨','làolí','アボカド','abokado','아보카도','abokado','酪梨','lo̍k-lâi']]},
   { id:'veg', icon:'🥕', name:{en:'Vegetables',zh:'蔬菜',ja:'やさい',ko:'채소',tw:'菜蔬'}, rows:[
     ['🥕','carrot','红萝卜','hóng luóbo','にんじん','ninjin','당근','danggeun','紅菜頭','âng-tshài-thâu'],
-    ['🥦','broccoli','花椰菜','huāyēcài','ブロッコリー','burokkorī','브로콜리','beurokolli','青花菜','tshenn-hue-tshài'],
+    ['🥦','broccoli','西兰花','xīlánhuā','ブロッコリー','burokkorī','브로콜리','beurokolli','青花菜','tshenn-hue-tshài'],
     ['🌽','corn','玉米','yùmǐ','とうもろこし','tōmorokoshi','옥수수','oksusu','番麥','huan-be̍h'],
     ['🍅','tomato','番茄','fānqié','トマト','tomato','토마토','tomato','柑仔蜜','kam-á-bi̍t'],
     ['🥔','potato','马铃薯','mǎlíngshǔ','じゃがいも','jagaimo','감자','gamja','馬鈴薯','má-lîng-tsî'],
@@ -677,22 +700,22 @@ const TOPICS = [
     ['🧃','juice','果汁','guǒzhī','ジュース','jūsu','주스','juseu','果汁','kó-tsiap']]},
   { id:'go', icon:'🚗', name:{en:'Transportation',zh:'交通工具',ja:'のりもの',ko:'교통수단',tw:'交通'}, rows:[
     ['🚗','car','汽车','qìchē','くるま','kuruma','자동차','jadongcha','汽車','khì-tshia'],
-    ['🚌','bus','公车','gōngchē','バス','basu','버스','beoseu','公車','kong-tshia'],
+    ['🚌','bus','巴士','bāshì','バス','basu','버스','beoseu','公車','kong-tshia'],
     ['✈️','airplane','飞机','fēijī','ひこうき','hikōki','비행기','bihaenggi','飛行機','hue-lîng-ki'],
     ['⛵','sailboat','帆船','fānchuán','ヨット','yotto','요트','yoteu','帆船','phâng-tsûn'],
     ['🚂','train','火车','huǒchē','でんしゃ','densha','기차','gicha','火車','hué-tshia'],
     ['🚲','bicycle','脚踏车','jiǎotàchē','じてんしゃ','jitensha','자전거','jajeongeo','跤踏車','kha-ta̍h-tshia'],
     ['🚒','fire truck','消防车','xiāofángchē','しょうぼうしゃ','shōbōsha','소방차','sobangcha','消防車','siau-hông-tshia'],
     ['🚀','rocket','火箭','huǒjiàn','ロケット','roketto','로켓','roket','火箭','hué-tsìnn'],
-    ['🚓','police car','警车','jǐngchē','パトカー','patokā','경찰차','gyeongchalcha','警察車','kíng-tshat-tshia'],
+    ['🚓','police car','警察车','jǐngchá chē','パトカー','patokā','경찰차','gyeongchalcha','警察車','kíng-tshat-tshia'],
     ['🚑','ambulance','救护车','jiùhùchē','きゅうきゅうしゃ','kyūkyūsha','구급차','gugeupcha','救護車','kiù-hōo-tshia'],
     ['🚕','taxi','计程车','jìchéngchē','タクシー','takushī','택시','taeksi','計程車','kè-thîng-tshia'],
     ['🚚','truck','卡车','kǎchē','トラック','torakku','트럭','teureok','貨車','huè-tshia'],
-    ['🏍️','motorcycle','机车','jīchē','バイク','baiku','오토바이','otobai','機車','ki-tshia'],
+    ['🏍️','motorcycle','摩托车','mótuōchē','バイク','baiku','오토바이','otobai','機車','ki-tshia'],
     ['🚁','helicopter','直升机','zhíshēngjī','ヘリコプター','herikoputā','헬리콥터','hellikopteo','直升機','ti̍t-sing-ki'],
     ['🚢','ship','轮船','lúnchuán','ふね','fune','배','bae','船','tsûn'],
     ['🚜','tractor','拖拉机','tuōlājī','トラクター','torakutā','트랙터','teuraekteo','鐵牛仔','thih-gû-á'],
-    ['🚇','subway','捷运','jiéyùn','ちかてつ','chikatetsu','지하철','jihacheol','捷運','tsia̍t-ūn'],
+    ['🚇','subway','地铁','dìtiě','ちかてつ','chikatetsu','지하철','jihacheol','捷運','tsia̍t-ūn'],
     ['🚄','bullet train','高铁','gāotiě','しんかんせん','shinkansen','고속열차','gosogyeolcha','高鐵','ko-thih'],
     ['🏎️','race car','赛车','sàichē','レーシングカー','rēshingukā','경주차','gyeongjucha','賽車','sài-tshia'],
     ['🚠','cable car','缆车','lǎnchē','ロープウェイ','rōpuwei','케이블카','keibeulka','流籠','liû-lâng']]},
@@ -701,12 +724,12 @@ const TOPICS = [
     ['#FFD23F','yellow','黄色','huángsè','きいろ','kiiro','노란색','noransaek','黃色','n̂g-sik'],
     ['#3A86FF','blue','蓝色','lánsè','あお','ao','파란색','paransaek','藍色','nâ-sik'],
     ['#3BB273','green','绿色','lǜsè','みどり','midori','초록색','choroksaek','青色','tshenn-sik'],
-    ['#FF8C2B','orange','橘色','júsè','オレンジ','orenji','주황색','juhwangsaek','柑仔色','kam-á-sik'],
+    ['#FF8C2B','orange','橙色','chéngsè','オレンジ','orenji','주황색','juhwangsaek','柑仔色','kam-á-sik'],
     ['#8E5BD9','purple','紫色','zǐsè','むらさき','murasaki','보라색','borasaek','紫色','tsí-sik'],
     ['#FF8FB8','pink','粉红色','fěnhóngsè','ピンク','pinku','분홍색','bunhongsaek','粉紅','hún-âng'],
     ['#222222','black','黑色','hēisè','くろ','kuro','검은색','geomeunsaek','烏色','oo-sik'],
     ['#FFFFFF','white','白色','báisè','しろ','shiro','흰색','huinsaek','白色','pe̍h-sik'],
-    ['#8B5A2B','brown','咖啡色','kāfēisè','ちゃいろ','chairo','갈색','galsaek','咖啡色','ka-pi-sik'],
+    ['#8B5A2B','brown','棕色','zōngsè','ちゃいろ','chairo','갈색','galsaek','咖啡色','ka-pi-sik'],
     ['#9AA0A6','gray','灰色','huīsè','はいいろ','haiiro','회색','hoesaek','殕色','phú-sik']]},
   { id:'abc', icon:'🔤', name:{en:'ABC',zh:'ABC',ja:'ABC',ko:'ABC',tw:'ABC'}, rows:[
     ['l:A','A','A','','エー','','에이','','A',''],
@@ -772,10 +795,8 @@ const TOPICS = [
     ['svg:b-face','face','脸','liǎn','かお','kao','얼굴','eolgul','面','bīn'],
     ['svg:b-head','head','头','tóu','あたま','atama','머리','meori','頭','thâu'],
     ['svg:b-heart','heart','心脏','xīnzàng','しんぞう','shinzō','심장','simjang','心肝','sim-kuann'],
-    ['svg:b-bone','bone','骨头','gǔtou','ほね','hone','뼈','ppyeo','骨頭','kut-thâu'],
     ['svg:b-toes','toes','脚趾','jiǎozhǐ','あしのゆび','ashi no yubi','발가락','balgarak','跤指頭仔','kha-tsíng-thâu-á'],
     ['svg:b-nails','nails','指甲','zhǐjia','つめ','tsume','손톱','sontop','指甲','tsíng-kah'],
-    ['svg:b-shoulder','shoulder','肩膀','jiānbǎng','かた','kata','어깨','eokkae','肩胛頭','king-kah-thâu'],
     ['svg:b-lips','lips','嘴唇','zuǐchún','くちびる','kuchibiru','입술','ipsul','喙脣','tshuì-tûn']]},
   { id:'family', icon:'👨‍👩‍👧', name:{en:'Family',zh:'家人',ja:'かぞく',ko:'가족',tw:'厝內人'}, rows:[
     ['svg:p-dad','dad','爸爸','bàba','パパ','papa','아빠','appa','阿爸','a-pah'],
@@ -1467,6 +1488,10 @@ function showRound(speak){
   const t = state.target, words = topic().words;
   setStage(`
     <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="row match-bar">
+        <span class="label">Choices</span>
+        ${[2, 3, 4].map(n => `<button class="chip" data-n="${n}" aria-pressed="${n === state.n}">${n}</button>`).join('')}
+      </div>
       <div class="ask">
         <div class="ask-text">${active().map(l => `<div class="t-${l}">${question(t,l)}</div>`).join('')}</div>
         <button class="speak" id="again">🔊 ${label('again')}</button>
@@ -1535,7 +1560,27 @@ function newMatch(){
   match.cards = shuffle([...pick, ...pick]).map(w => ({ w, up: false, done: false }));
   match.open = []; match.lock = false; match.found = 0;
   renderMatch();
+  placeMatch();
 }
+/* size the cards so the whole board fits between the top bar and the bottom of the screen */
+function fitMatch(){
+  const grid = stage.querySelector('.mgrid'); if (!grid) return;
+  const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+  const rows = Math.ceil(match.cards.length / cols), gap = parseFloat(getComputedStyle(grid).rowGap) || 10;
+  const bar = stage.querySelector('.match-bar');
+  const avail = innerHeight - $('#topbar').offsetHeight - (bar ? bar.offsetHeight : 0) - 46;
+  const h = Math.min(230, Math.floor((avail - gap * (rows - 1)) / rows));
+  grid.classList.toggle('fit', h >= 72); // very short screens (landscape phones) keep normal cards and may scroll
+  grid.style.setProperty('--mh', h + 'px');
+}
+/* bring the board right under the frozen top bar when a game starts */
+function placeMatch(){
+  requestAnimationFrame(() => {
+    const y = stage.getBoundingClientRect().top + scrollY - $('#topbar').offsetHeight - 6;
+    window.scrollTo(0, Math.max(0, y));
+  });
+}
+addEventListener('resize', () => { if (state.mode === 'match') fitMatch(); });
 function renderMatch(){
   const words = topic().words, n = match.cards.length / 2;
   const allDone = match.found === n;
@@ -1553,6 +1598,7 @@ function renderMatch(){
       </div>
       <div class="cheer" id="cheer" aria-live="polite">${allDone ? active().map(l => `<span class="t-${l}">${LANGS[l].cheers[0]}</span>`).join('') : ''}</div>
     </div>`);
+  fitMatch();
 }
 function flipCard(btn){
   const c = match.cards[+btn.dataset.c];
@@ -1716,10 +1762,13 @@ $('#m-explore').onclick = () => setMode('explore');
 $('#m-quiz').onclick = () => setMode('quiz');
 $('#m-match').onclick = () => setMode('match');
 $('#m-link').onclick = () => setMode('link');
-document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
+// Find it: how many pictures to choose from (the buttons sit at the top of the game, like Pairs in Match)
+try { const n = +localStorage.getItem('lw-choices'); if ([2, 3, 4].includes(n)) state.n = n; } catch(e) {}
+stage.addEventListener('click', e => {
+  const b = e.target.closest('[data-n]'); if (!b) return;
   state.n = +b.dataset.n;
-  document.querySelectorAll('[data-n]').forEach(x => x.setAttribute('aria-pressed', x===b));
-  if (state.mode==='quiz') newRound();
+  try { localStorage.setItem('lw-choices', state.n); } catch(err) {}
+  newRound();
 });
 
 document.querySelectorAll('[data-voice]').forEach(b => {
