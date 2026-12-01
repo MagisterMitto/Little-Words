@@ -21,7 +21,7 @@
   --leaf: #3BB273;
   --sky: #4EA8DE;
   --card: #FFFFFF;
-  --soft-ink: #5A6390;
+  --soft-ink: #2F3A6B; /* kept dark: small text must stay easy to read */
   --c-zh: #D9412F; --c-tw: #A0621B; --c-en: #24305E; --c-ja: #C2417F; --c-ko: #2E8B57;
   --f-display: "Baloo 2", "Noto Sans SC", system-ui, sans-serif;
   --f-zh: "ZCOOL KuaiLe", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -58,7 +58,7 @@ h1 .han { font-family: var(--f-zh); font-weight: 400; color: var(--tomato); marg
 }
 .stars.pop { animation: pop .5s ease; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.label { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--soft-ink); margin-right: 4px; }
+.label { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); margin-right: 4px; }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:focus-visible { outline: 4px solid var(--sky); outline-offset: 3px; }
 a { color: inherit; }
@@ -72,7 +72,56 @@ a { color: inherit; }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .mode { font-size: 1.2rem; padding: 10px 18px; }
 .mode[aria-pressed="true"] { background: var(--tomato); color: #fff; }
-.lang[aria-pressed="false"] { opacity: .55; }
+/* Languages / Category: one big button that shows the choice and opens a panel. Strong colours only, dark text. */
+.topbar {
+  position: sticky; top: 0; z-index: 15;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding: 10px max(16px, env(safe-area-inset-left, 0px)) 12px;
+  background: var(--paper); border-bottom: 3px solid var(--ink);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.pickers { position: relative; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+.pick {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; min-width: 0;
+  border: 3px solid var(--ink); border-radius: 20px; box-shadow: 4px 4px 0 var(--ink);
+  padding: 6px 12px; color: var(--ink); font-family: var(--f-display);
+}
+.pick:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--ink); }
+.pick-lang { background: #FFD23F; }
+.pick-topic { background: #8FD3FE; }
+.pick-text { display: flex; flex-direction: column; min-width: 0; }
+.pick-label { font-weight: 800; font-size: .85rem; line-height: 1.2; white-space: nowrap; }
+.pick-val { font-weight: 800; font-size: clamp(1rem, 3.6vw, 1.35rem); line-height: 1.25; display: flex; gap: 2px 6px; flex-wrap: wrap; align-items: center; }
+.pick-arrow { font-size: 1rem; transition: transform .2s; flex: none; }
+.pick[aria-expanded="true"] .pick-arrow { transform: rotate(180deg); }
+/* the open list drops down over the cards, one choice per line */
+.pick-panel {
+  position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 20;
+  max-height: min(64vh, 560px); overflow-y: auto; overscroll-behavior: contain;
+  background: #FFE9A8; border: 3px solid var(--ink); border-radius: 22px; box-shadow: 5px 5px 0 var(--ink); padding: 10px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+#topic-panel { background: #D4EEFF; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  border: 3px solid var(--ink); border-radius: 16px; padding: 10px 14px;
+  background: #FFF2C7; color: var(--ink); font-family: var(--f-display); font-weight: 800; font-size: 1.2rem;
+}
+#topic-panel .opt { background: #EAF6FF; }
+.opt[aria-pressed="true"], #topic-panel .opt[aria-pressed="true"] { background: var(--ink); color: #FFD23F; }
+.opt .tick { margin-left: auto; font-size: 1.3rem; visibility: hidden; }
+.opt[aria-pressed="true"] .tick { visibility: visible; }
+.opt .dot { width: .8em; height: .8em; border-radius: 50%; background: var(--dot); border: 2px solid currentColor; flex: none; }
+.opt .names { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: center; }
+.pick-note { margin: 0; font-size: .9rem; font-weight: 700; color: var(--ink); }
+.done { align-self: flex-end; background: var(--leaf) !important; color: var(--ink); font-size: 1.15rem; }
+.tile { scroll-margin-top: 170px; }
+.topbar .row { flex-wrap: nowrap; gap: 6px; }
+.topbar .mode, .topbar .auto { font-size: clamp(.8rem, 3.3vw, 1.15rem); padding: 6px clamp(8px, 2.4vw, 16px); white-space: nowrap; flex-wrap: nowrap; }
+/* small phones: the mode buttons show the first language only, so they fit on one line */
+@media (max-width: 420px) { .topbar .mode span + span, .topbar .auto span + span, .topbar .mode .emo { display: none; } }
+.topbar .row { flex-wrap: wrap; } /* never push the page sideways */
 .lang .dot { width: .7em; height: .7em; border-radius: 50%; background: var(--dot); border: 2px solid currentColor; }
 
 /* language-specific type */
@@ -131,6 +180,129 @@ a { color: inherit; }
 .wd .r { font-size: .78rem; color: var(--soft-ink); font-weight: 500; font-family: var(--f-display); }
 .solo .wd .w { font-size: clamp(1.6rem, 5vw, 2rem); }
 .tile.talking { animation: bounce .6s ease; border-color: var(--tomato); }
+
+/* ---- share ---- */
+.share-btn { background: #FFD23F; }
+.share-card { gap: 14px; }
+.share-title { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: clamp(1.5rem, 6vw, 2rem); line-height: 1.15; }
+.share-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; width: 100%; }
+.sh { justify-content: center; text-decoration: none; font-size: 1.15rem; padding: 10px 12px; color: var(--ink); }
+.sh-native { grid-column: 1 / -1; background: var(--tomato); color: #fff; }
+.sh-wa { background: #7BE3A0; } .sh-line { background: #9BE89B; } .sh-fb { background: #A9C8FF; } .sh-tg { background: #9FDBFF; }
+.sh-copy { grid-column: 1 / -1; background: #FFD23F; }
+.share-url { margin: 0; font-size: .95rem; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.share-close { background: #FFE9A8; }
+.maker { width: 100%; border-top: 3px dashed var(--ink); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+
+/* ---- match game ---- */
+.match { display: flex; flex-direction: column; gap: 14px; }
+.match-bar .again2 { margin-left: auto; background: var(--leaf); color: var(--ink); }
+.mgrid { display: grid; gap: 14px; grid-template-columns: repeat(4, minmax(0,1fr)); }
+.mgrid.p3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+@media (max-width: 640px) { .mgrid.p6 { grid-template-columns: repeat(3, minmax(0,1fr)); } .mgrid { gap: 10px; } }
+.mcard { min-height: clamp(130px, 24vw, 210px); padding: 10px 6px; }
+.mcard .m-back {
+  position: absolute; inset: 0; border-radius: inherit; display: flex; align-items: center; justify-content: center;
+  font-size: clamp(2.4rem, 8vw, 3.6rem);
+  background: var(--sky) repeating-linear-gradient(45deg, transparent 0 14px, rgba(255,255,255,.18) 14px 28px);
+}
+.mcard { position: relative; }
+.mcard .m-front { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; visibility: hidden; }
+.mcard.up .m-back { display: none; }
+.mcard.up .m-front { visibility: visible; }
+.mcard.flip { animation: m-flip .4s ease; }
+.mcard.matched { border-color: var(--leaf); box-shadow: 5px 5px 0 var(--leaf); background: #EAF8EF; }
+.mcard .pic { font-size: clamp(2.6rem, 9vw, 4.2rem); }
+.mcard .art { width: clamp(70px, 18vw, 120px); height: auto; }
+@keyframes m-flip { 0% { transform: scaleX(1); } 50% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+
+/* ---- 連一連 / Connect ---- */
+.lboard { position: relative; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: clamp(56px, 16vw, 160px); row-gap: 14px; }
+.lcard { position: relative; min-height: clamp(96px, 20vw, 150px); padding: 8px; touch-action: none; }
+.lcard .pic { font-size: clamp(3rem, 10vw, 5rem); }
+.lcard .art { width: clamp(72px, 18vw, 130px); height: auto; }
+.lcard .wd .w { font-size: clamp(1.4rem, 4.6vw, 2.1rem); }
+.lcard .blob { width: clamp(3.4rem, 11vw, 5.4rem); }
+.lcard .num-pic .cnt, .lcard .num-pic .frames { display: none; }
+.lcard .knob { position: absolute; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: #FF8C2B; border: 3px solid var(--ink); z-index: 3; }
+.lcard.L .knob { right: -14px; }
+.lcard.R .knob { left: -14px; }
+.lcard.sel { outline: 5px solid #FFD23F; outline-offset: 3px; }
+.lcard.matched { border-color: var(--leaf); box-shadow: 5px 5px 0 var(--leaf); background: #EAF8EF; }
+.lcard.matched .knob { background: var(--leaf); }
+.lcard.wrong { animation: wiggle .45s ease; }
+.llines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
+.llines line { stroke-width: 8; stroke-linecap: round; }
+.llines line.ok { stroke: var(--leaf); }
+.llines line.tmp { stroke: #FF8C2B; stroke-dasharray: 2 14; }
+
+/* ---- moving pictures ---- */
+/* Google animated emoji sit exactly over the still picture, which hides once the animation is drawn */
+.pic, .ex { position: relative; }
+.ex .emo { display: block; width: 1em; height: 1em; }
+.lot-box { position: absolute; inset: 0; pointer-events: none; }
+.lot-box svg { display: block; }
+.lot.lot-on > .emo { visibility: hidden; }
+/* emoji with no animated version: a gentle bob, or a little drive for vehicles */
+.idle-bob:not(.lot-on) > .emo { animation: m-bob 2.6s ease-in-out infinite; }
+.idle-drive:not(.lot-on) > .emo { animation: m-drive 2.4s ease-in-out infinite; }
+.letter-pic .up { display: inline-block; animation: m-bob 2.4s ease-in-out infinite; }
+.letter-pic .lo { display: inline-block; animation: m-bob 2.4s ease-in-out -1.2s infinite; }
+.blob { animation: m-squish 3s ease-in-out infinite; }
+/* drawn pictures: SVG parts with their own move */
+.art .mv, .art .hd, .art .lid, .art .cover, .art .steer, .art .fishy, .art .hop, .art .note, .art .bubble, .art .pop, .art .brush, .art .swing { transform-box: fill-box; }
+.art .mv { transform-origin: center; }
+.art .lid { transform-origin: center top; transform: scaleY(0); animation: m-blink 4.2s infinite; }
+.art .hd { transform-origin: center bottom; animation: m-tilt 4s ease-in-out infinite; }
+.art .cover { transform-origin: left center; animation: m-book 3.2s ease-in-out infinite; }
+.art .steer { transform-origin: center; animation: m-steer 2.4s ease-in-out infinite; }
+.art .fishy { transform-origin: center; animation: m-wiggle .9s ease-in-out infinite; }
+.art .hop { animation: m-bob 1.4s ease-in-out infinite; }
+.art .note { animation: m-note 2.2s ease-in-out infinite; } .art .note.n2 { animation-delay: -1.1s; }
+.art .bubble { animation: m-rise 2s ease-in infinite; } .art .bubble.n2 { animation-delay: -.7s; } .art .bubble.n3 { animation-delay: -1.4s; }
+.art .pop { transform-origin: center; animation: m-pop 1.6s ease-in-out infinite; } .art .pop.n2 { animation-delay: -.4s; } .art .pop.n3 { animation-delay: -.8s; } .art .pop.n4 { animation-delay: -1.2s; }
+.art .brush { animation: m-brush .7s ease-in-out infinite; }
+.art .swing { transform-origin: top left; animation: m-wiggle 2s ease-in-out infinite; }
+.mv-float .mv { animation: m-float 3.4s ease-in-out infinite; }
+.mv-rock .mv { transform-origin: center bottom; animation: m-wiggle 2.6s ease-in-out infinite; }
+.mv-wiggle .mv { animation: m-wiggle 1.8s ease-in-out infinite; }
+.mv-sniff .mv { transform-origin: center bottom; animation: m-sniff 1.6s ease-in-out infinite; }
+.mv-chomp .mv { animation: m-chomp 1.4s ease-in-out infinite; }
+.mv-wag .mv { transform-origin: center top; animation: m-wiggle 1.2s ease-in-out infinite; }
+.mv-kiss .mv { animation: m-pop 1.6s ease-in-out infinite; }
+.mv-bob .mv { animation: m-bob 2.2s ease-in-out infinite; }
+.mv-wave .mv { transform-origin: center bottom; animation: m-wave 1.6s ease-in-out infinite; }
+.mv-tap .mv { transform-origin: left bottom; animation: m-tap 1.2s ease-in-out infinite; }
+.mv-flex .mv { animation: m-flex 2s ease-in-out infinite; }
+.mv-sway .mv { transform-origin: center top; animation: m-wiggle 2.8s ease-in-out infinite; }
+.mv-tilt .mv { transform-origin: center bottom; animation: m-tilt 2.6s ease-in-out infinite; }
+.mv-shrug .mv { animation: m-shrug 2.2s ease-in-out infinite; }
+/* cards out of step with each other, so the board doesn't move like a single machine */
+.tile:nth-child(2n) .mv, .tile:nth-child(2n) .hd, .tile:nth-child(2n) .lid, .tile:nth-child(2n) .emo { animation-delay: -1.1s; }
+.tile:nth-child(3n) .mv, .tile:nth-child(3n) .hd, .tile:nth-child(3n) .lid, .tile:nth-child(3n) .emo { animation-delay: -2.3s; }
+/* a card being spoken moves faster */
+.tile.talking .art *, .choice.right .art * { animation-duration: .6s !important; }
+/* ✨ Still: every picture stops (cards still bounce when tapped, so children see what they touched) */
+body.still .pic .emo, body.still .ex .emo, body.still .art, body.still .art *, body.still .letter-pic span, body.still .blob, body.still .cnt span { animation: none !important; }
+@keyframes m-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6%); } }
+@keyframes m-drive { 0%,100% { transform: translateX(-5%) rotate(-2deg); } 50% { transform: translateX(5%) rotate(2deg); } }
+@keyframes m-squish { 0%,100% { transform: scale(1,1); } 50% { transform: scale(1.06,.94); } }
+@keyframes m-blink { 0%,90%,100% { transform: scaleY(0); } 94%,96% { transform: scaleY(1); } }
+@keyframes m-tilt { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes m-book { 0%,15% { transform: scaleX(1); } 40%,70% { transform: scaleX(-1); } 95%,100% { transform: scaleX(1); } }
+@keyframes m-steer { 0%,100% { transform: rotate(-25deg); } 50% { transform: rotate(25deg); } }
+@keyframes m-wiggle { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes m-note { 0%,100% { transform: translateY(0); opacity: 1; } 50% { transform: translateY(-8px); opacity: .6; } }
+@keyframes m-rise { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-22px); opacity: 0; } }
+@keyframes m-pop { 0%,100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+@keyframes m-brush { 0%,100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+@keyframes m-float { 0%,100% { transform: translateY(2px) rotate(-3deg); } 50% { transform: translateY(-5px) rotate(3deg); } }
+@keyframes m-sniff { 0%,60%,100% { transform: scale(1); } 70% { transform: scale(1.06,.96); } 80% { transform: scale(.98,1.04); } }
+@keyframes m-chomp { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(.85); } }
+@keyframes m-wave { 0%,100% { transform: rotate(-12deg); } 50% { transform: rotate(14deg); } }
+@keyframes m-tap { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-10deg); } }
+@keyframes m-flex { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06) rotate(-4deg); } }
+@keyframes m-shrug { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5%); } }
 .letter-pic { display: flex; align-items: baseline; justify-content: center; gap: .08em; position: relative; font-family: var(--f-display); font-weight: 800; color: var(--lcol); line-height: 1; padding-bottom: .1em; }
 .letter-pic .up { font-size: clamp(3rem, 9vw, 4.4rem); }
 .letter-pic .lo { font-size: clamp(2.3rem, 7vw, 3.4rem); opacity: .8; }
@@ -169,6 +341,13 @@ a { color: inherit; }
 /* Full screen + start screen */
 html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y: auto; }
 .fs-btn { font-size: 1rem; padding: 5px 12px; }
+/* Music / Moving: the icon dances while on; when off it stops and gets a red line through it */
+.ico { display: inline-block; position: relative; line-height: 1; }
+#music[aria-pressed="true"] .ico-bob { animation: ico-bob .8s ease-in-out infinite; }
+#motion[aria-pressed="true"] .ico-twinkle { animation: ico-twinkle 1.6s ease-in-out infinite; }
+.fs-btn[aria-pressed="false"] .ico::after { content: ""; position: absolute; left: -3px; right: -3px; top: 50%; height: 3px; border-radius: 2px; background: var(--tomato); transform: rotate(-40deg); }
+@keyframes ico-bob { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-12deg); } }
+@keyframes ico-twinkle { 0%,100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.3) rotate(20deg); } }
 .start {
   position: fixed; inset: 0; z-index: 30;
   display: grid; place-items: center;
@@ -216,28 +395,66 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
   </div>
 </div>
 
+<!-- share with friends: the phone's own share sheet when it has one, plus direct buttons -->
+<div class="start" id="share" hidden role="dialog" aria-modal="true" aria-labelledby="share-title">
+  <div class="start-card share-card">
+    <h2 id="share-title" class="share-title"><span data-emo="📤">📤</span> Share with friends <span class="t-zh">分享给朋友</span></h2>
+    <p class="start-langs">Free for every family. Send the link to friends, family or your child's teacher.</p>
+    <div class="share-grid">
+      <button class="chip sh sh-native" id="sh-native" hidden>📲 Share…</button>
+      <a class="chip sh sh-wa" id="sh-wa" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="chip sh sh-line" id="sh-line" target="_blank" rel="noopener">LINE</a>
+      <a class="chip sh sh-fb" id="sh-fb" target="_blank" rel="noopener">Facebook</a>
+      <a class="chip sh sh-tg" id="sh-tg" target="_blank" rel="noopener">Telegram</a>
+      <button class="chip sh sh-copy" id="sh-copy">🔗 Copy link</button>
+    </div>
+    <p class="share-url" id="share-url"></p>
+    <div class="maker" id="maker" hidden></div>
+    <button class="chip share-close" id="share-close">✕ Close</button>
+  </div>
+</div>
+
 <div class="wrap">
   <header>
     <h1>Little Words<span class="han">小小词语</span></h1>
     <div class="row">
       <div class="stars" id="stars" aria-live="polite">⭐ 0</div>
-      <button class="chip fs-btn" id="music" aria-pressed="true" aria-label="Background music"><span data-emo="🎵">🎵</span> <span id="music-label">Music</span></button>
+      <button class="chip fs-btn" id="music" aria-pressed="true" aria-label="Background music"><span class="ico ico-bob" data-emo="🎵">🎵</span> <span id="music-label">Music</span></button>
+      <button class="chip fs-btn" id="motion" aria-pressed="true" aria-label="Moving pictures"><span class="ico ico-twinkle" data-emo="✨">✨</span> <span id="motion-label">Moving</span></button>
+      <button class="chip fs-btn share-btn" id="share-btn" aria-haspopup="dialog"><span data-emo="📤">📤</span> Share</button>
       <button class="chip fs-btn" id="fs" hidden aria-label="Full screen">⛶ <span id="fs-label">Full screen</span></button>
     </div>
   </header>
 
-  <div class="row" role="group" aria-label="Languages">
-    <span class="label">Languages</span>
-    <span class="row" id="langs"></span>
-  </div>
+  <!-- frozen control bar: stays at the top while the cards scroll underneath -->
+  <div class="topbar" id="topbar">
+    <div class="pickers">
+      <button class="pick pick-lang" id="lang-btn" aria-expanded="false" aria-controls="lang-panel">
+        <span class="pick-text"><span class="pick-label"><span data-emo="🌐">🌐</span> Languages</span><span class="pick-val" id="lang-val"></span></span>
+        <span class="pick-arrow" aria-hidden="true">▼</span>
+      </button>
+      <button class="pick pick-topic" id="topic-btn" aria-expanded="false" aria-controls="topic-panel">
+        <span class="pick-text"><span class="pick-label"><span data-emo="📚">📚</span> Category</span><span class="pick-val" id="topic-val"></span></span>
+        <span class="pick-arrow" aria-hidden="true">▼</span>
+      </button>
+      <div class="pick-panel" id="lang-panel" hidden>
+        <div class="opts" id="langs" role="group" aria-label="Languages"></div>
+        <p class="pick-note">Pick 1 or 2. A third one swaps out the first.</p>
+        <button class="chip done" id="lang-done">✓ Done</button>
+      </div>
+      <div class="pick-panel" id="topic-panel" hidden>
+        <div class="opts" id="topics" role="group" aria-label="Category"></div>
+      </div>
+    </div>
 
-  <div class="row" role="group" aria-label="Game mode">
-    <button class="chip mode" id="m-explore" aria-pressed="true"></button>
-    <button class="chip mode" id="m-quiz" aria-pressed="false"></button>
-    <button class="chip auto" id="auto" aria-pressed="false"></button>
+    <div class="row" role="group" aria-label="Game mode">
+      <button class="chip mode" id="m-explore" aria-pressed="true"></button>
+      <button class="chip mode" id="m-quiz" aria-pressed="false"></button>
+      <button class="chip mode" id="m-match" aria-pressed="false"></button>
+      <button class="chip mode" id="m-link" aria-pressed="false"></button>
+      <button class="chip auto" id="auto" aria-pressed="false"></button>
+    </div>
   </div>
-
-  <div class="row" id="topics" role="group" aria-label="Topic"></div>
 
   <main id="stage"></main>
 
@@ -250,8 +467,9 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
     <button class="chip" data-voice="cute" aria-pressed="true"><span data-emo="🐣">🐣</span> Cartoon</button>
     <button class="chip" data-voice="normal" aria-pressed="false"><span data-emo="🙂">🙂</span> Device voice</button>
   </div>
-  <p class="parents"><b>For grown-ups:</b> turn the sound on and pick one or two languages at the top (picking a third swaps out the first one). Each card is spoken in the languages you pick, in that order. Start in <b>Look</b> and tap pictures together, or press <b>▶ Read all</b> to hear every card in the topic, then switch to <b>Find it</b>. Start with 2 choices for younger players. <b>Cartoon</b> plays recorded voices for Chinese, English, Japanese and Korean, so they sound the same on every device. <b>台語</b> plays native-speaker recordings of each word, in a cute baby voice when Cartoon is on; questions are spoken as the word followed by the recorded phrase 佇佗位 (where is it?). A few modern foods with no 台語 dictionary entry (pizza, hamburger, cheese, sandwich, blueberries, avocado) and race car are said in Taiwan Mandarin, as Taiwanese speakers usually do, and so are the ABC letters. Gentle background music plays and goes quiet while words are spoken; tap <b>🎵 Music</b> at the top to turn it off (on iPhone and iPad, music needs the side silent switch off). <b>Device voice</b> uses your device's own speech; if a language stays silent there, add its voice in your device's speech settings.</p>
-  <p class="parents">台語 text and recordings: <a href="https://sutian.moe.edu.tw/" target="_blank" rel="noopener">教育部《臺灣台語常用詞辭典》</a>, used under <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener">CC BY-ND 3.0 TW</a>.</p>
+  <p class="parents"><b>For grown-ups:</b> turn the sound on and pick one or two languages at the top (picking a third swaps out the first one). Each card is spoken in the languages you pick, in that order. Start in <b>Learn</b> and tap pictures together, or press <b>▶ Read all</b> to hear every card in the topic, then try <b>Find it</b>. <b>Match</b> is a memory game: all cards are face down, and children turn over two at a time to find the same picture (start with 3 pairs). <b>Connect</b> (連一連) shows pictures on one side and their words on the other: draw a line from each picture to its word, or tap one then the other. Start with 2 choices for younger players. <b>Cartoon</b> plays recorded voices for Chinese, English, Japanese and Korean, so they sound the same on every device. <b>台語</b> plays native-speaker recordings of each word, in a cute baby voice when Cartoon is on; questions are spoken as the word followed by the recorded phrase 佇佗位 (where is it?). A few modern foods with no 台語 dictionary entry (pizza, hamburger, cheese, sandwich, blueberries, avocado) and race car are said in Taiwan Mandarin, as Taiwanese speakers usually do, and so are the ABC letters. Gentle background music plays and goes quiet while words are spoken; tap <b>🎵 Music</b> at the top to turn it off (on iPhone and iPad, music needs the side silent switch off). <b>Device voice</b> uses your device's own speech; if a language stays silent there, add its voice in your device's speech settings.</p>
+  <p class="parents">台語 text and recordings: <a href="https://sutian.moe.edu.tw/" target="_blank" rel="noopener">教育部《臺灣台語常用詞辭典》</a>, used under <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener">CC BY-ND 3.0 TW</a>.
+    Pictures: <a href="https://github.com/googlefonts/noto-emoji" target="_blank" rel="noopener">Google Noto Emoji</a> (Apache 2.0) and <a href="https://googlefonts.github.io/noto-emoji-animation/" target="_blank" rel="noopener">Noto Animated Emoji</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), played with lottie-web (MIT). Voices: Microsoft Edge neural voices.</p>
 </div>
 
 <script>
@@ -260,24 +478,24 @@ const LANGS = {
   zh: { name:'中文', tts:'zh-TW', color:'var(--c-zh)',
         where:w=>`${w}在哪里？`, which:w=>`哪个是${w}？`, retry:'再试试！',
         cheers:['真棒！','太好了！','对了！','好厉害！'],
-        ui:{look:'看一看', find:'找一找', next:'下一个', again:'再听', auto:'全部听'} },
+        ui:{look:'学一学', find:'找一找', match:'配一配', link:'连一连', again2:'再玩一次', next:'下一个', again:'再听', auto:'全部听'} },
   /* 台語: recorded words only (no device voice exists). Questions are spoken as the word + the recorded phrase 佇佗位. */
   tw: { name:'台語', tts:null, color:'var(--c-tw)', wordOnly:true, ask:'佇佗位',
         where:w=>`${w}佇佗位？`, which:w=>`${w}佇佗位？`, retry:'閣試看覓！',
         cheers:['𠢕！','著！','好！','𠢕！'],
-        ui:{look:'看覓', find:'揣看覓', next:'後一个', again:'閣一擺', auto:'攏總聽'} },
+        ui:{look:'學看覓', find:'揣看覓', match:'揣相仝', link:'連連看', again2:'閣耍一擺', next:'後一个', again:'閣一擺', auto:'攏總聽'} },
   en: { name:'English', tts:'en-US', color:'var(--c-en)',
         where:w=>`Where is the ${w}?`, which:w=>`Which one is ${w}?`, retry:'Try again!',
         cheers:['Great job!','Well done!','You got it!','Amazing!'],
-        ui:{look:'Look', find:'Find it', next:'Next', again:'Again', auto:'Read all'} },
+        ui:{look:'Learn', find:'Find it', match:'Match', link:'Connect', again2:'Play again', next:'Next', again:'Again', auto:'Read all'} },
   ja: { name:'日本語', tts:'ja-JP', color:'var(--c-ja)',
         where:w=>`${w}はどこ？`, which:w=>`${w}はどれ？`, retry:'もういちど！',
         cheers:['すごい！','できたね！','せいかい！','じょうず！'],
-        ui:{look:'みてみよう', find:'さがそう', next:'つぎ', again:'もういちど', auto:'ぜんぶきく'} },
+        ui:{look:'まなぼう', find:'さがそう', match:'ペアさがし', link:'せんでつなごう', again2:'もういっかい', next:'つぎ', again:'もういちど', auto:'ぜんぶきく'} },
   ko: { name:'한국어', tts:'ko-KR', color:'var(--c-ko)',
         where:w=>`${w} 어디 있지?`, which:w=>`${w} 찾아봐!`, retry:'다시 해 봐요!',
         cheers:['잘했어요!','맞았어요!','최고예요!','멋져요!'],
-        ui:{look:'봐요', find:'찾아요', next:'다음', again:'다시', auto:'모두 듣기'} },
+        ui:{look:'배워요', find:'찾아요', match:'짝 맞추기', link:'선 잇기', again2:'다시 하기', next:'다음', again:'다시', auto:'모두 듣기'} },
 };
 const ORDER = ['zh','tw','en','ja','ko'];
 
@@ -286,22 +504,22 @@ const ORDER = ['zh','tw','en','ja','ko'];
 const TOPICS = [
   { id:'animals', icon:'🐼', name:{en:'Animals',zh:'动物',ja:'どうぶつ',ko:'동물',tw:'動物'}, rows:[
     ['🐱','cat','猫','māo','ねこ','neko','고양이','goyangi','貓','niau'],
-    ['🐶','dog','狗','gǒu','いぬ','inu','강아지','gangaji','狗','káu'],
+    ['🐕','dog','狗','gǒu','いぬ','inu','강아지','gangaji','狗','káu'],
     ['🐟','fish','鱼','yú','さかな','sakana','물고기','mulgogi','魚','hî'],
     ['🐦','bird','鸟','niǎo','とり','tori','새','sae','鳥仔','tsiáu-á'],
-    ['🐰','rabbit','兔子','tùzi','うさぎ','usagi','토끼','tokki','兔仔','thòo-á'],
+    ['🐇','rabbit','兔子','tùzi','うさぎ','usagi','토끼','tokki','兔仔','thòo-á'],
     ['🐘','elephant','大象','dàxiàng','ぞう','zō','코끼리','kokkiri','象','tshiūnn'],
-    ['🐵','monkey','猴子','hóuzi','さる','saru','원숭이','wonsungi','猴','kâu'],
+    ['🐒','monkey','猴子','hóuzi','さる','saru','원숭이','wonsungi','猴','kâu'],
     ['🐼','panda','猫熊','māoxióng','パンダ','panda','판다','panda','貓熊','niau-hîm'],
     ['🦁','lion','狮子','shīzi','ライオン','raion','사자','saja','獅','sai'],
-    ['🐯','tiger','老虎','lǎohǔ','とら','tora','호랑이','horangi','虎','hóo'],
+    ['🐅','tiger','老虎','lǎohǔ','とら','tora','호랑이','horangi','虎','hóo'],
     ['🐻','bear','熊','xióng','くま','kuma','곰','gom','熊','hîm'],
     ['🦒','giraffe','长颈鹿','chángjǐnglù','きりん','kirin','기린','girin','長頷鹿','tn̂g-ām-lo̍k'],
     ['🐄','cow','牛','niú','うし','ushi','소','so','牛','gû'],
-    ['🐷','pig','猪','zhū','ぶた','buta','돼지','dwaeji','豬','ti'],
+    ['🐖','pig','猪','zhū','ぶた','buta','돼지','dwaeji','豬','ti'],
     ['🐑','sheep','羊','yáng','ひつじ','hitsuji','양','yang','羊','iûnn'],
-    ['🐴','horse','马','mǎ','うま','uma','말','mal','馬','bé'],
-    ['🐔','chicken','鸡','jī','にわとり','niwatori','닭','dak','雞','ke'],
+    ['🐎','horse','马','mǎ','うま','uma','말','mal','馬','bé'],
+    ['🐓','chicken','鸡','jī','にわとり','niwatori','닭','dak','雞','ke'],
     ['🦆','duck','鸭子','yāzi','あひる','ahiru','오리','ori','鴨','ah'],
     ['🐸','frog','青蛙','qīngwā','かえる','kaeru','개구리','gaeguri','水雞','tsuí-ke'],
     ['🐢','turtle','乌龟','wūguī','かめ','kame','거북이','geobugi','龜','ku']]},
@@ -356,7 +574,7 @@ const TOPICS = [
     ['🧀','cheese','起司','qǐsī','チーズ','chīzu','치즈','chijeu','起司','khí-sù'],
     ['🥛','milk','牛奶','niúnǎi','ぎゅうにゅう','gyūnyū','우유','uyu','牛奶','gû-ling'],
     ['🍦','ice cream','冰淇淋','bīngqílín','アイスクリーム','aisukurīmu','아이스크림','aiseukeurim','霜仔','sng-á'],
-    ['🍰','cake','蛋糕','dàngāo','ケーキ','kēki','케이크','keikeu','雞卵糕','ke-nn̄g-ko'],
+    ['🎂','cake','蛋糕','dàngāo','ケーキ','kēki','케이크','keikeu','雞卵糕','ke-nn̄g-ko'],
     ['🍪','cookie','饼干','bǐnggān','クッキー','kukkī','쿠키','kuki','餅乾','piánn-kuann'],
     ['🍫','chocolate','巧克力','qiǎokèlì','チョコレート','chokorēto','초콜릿','chokollit','巧克力','tsioo-kóo-lè-tòo'],
     ['🍬','candy','糖果','tángguǒ','あめ','ame','사탕','satang','糖仔','thn̂g-á'],
@@ -481,8 +699,7 @@ const TOPICS = [
     ['svg:p-baby','baby','宝宝','bǎobao','あかちゃん','akachan','아기','agi','紅嬰仔','âng-enn-á'],
     ['svg:p-uncle','uncle','叔叔','shūshu','おじさん','ojisan','삼촌','samchon','阿叔','a-tsik'],
     ['svg:p-aunt','aunt','阿姨','āyí','おばさん','obasan','이모','imo','阿姨','a-î'],
-    ['svg:g-family','family','一家人','yì jiā rén','かぞく','kazoku','가족','gajok','一家伙仔','tsi̍t-ke-hué-á'],
-    ['svg:g-friend','friend','朋友','péngyou','ともだち','tomodachi','친구','chingu','朋友','pîng-iú']]},
+    ['svg:g-family','family','一家人','yì jiā rén','かぞく','kazoku','가족','gajok','一家伙仔','tsi̍t-ke-hué-á']]},
   { id:'jobs', icon:'🧑‍🚒', name:{en:'Jobs',zh:'职业',ja:'おしごと',ko:'직업',tw:'頭路'}, rows:[
     ['svg:p-teacher','teacher','老师','lǎoshī','せんせい','sensei','선생님','seonsaengnim','老師','lāu-su'],
     ['svg:p-doctor','doctor','医生','yīshēng','おいしゃさん','oishasan','의사','uisa','醫生','i-sing'],
@@ -503,11 +720,11 @@ const TOPICS = [
     ['svg:p-dentist','dentist','牙医','yáyī','はいしゃさん','haisha-san','치과 의사','chigwa uisa','齒科醫生','khí-kho-i-sing'],
     ['svg:p-baker','baker','面包师傅','miànbāo shīfu','パンやさん','pan-ya-san','제빵사','jeppangsa','做麭師傅','tsò-pháng-sai-hū']]},
   { id:'outside', icon:'🌈', name:{en:'Outside',zh:'大自然',ja:'しぜん',ko:'자연',tw:'大自然'}, rows:[
-    ['☀️','sun','太阳','tàiyáng','たいよう','taiyō','해','hae','日頭','ji̍t-thâu'],
-    ['🌙','moon','月亮','yuèliang','つき','tsuki','달','dal','月娘','gue̍h-niû'],
+    ['🌞','sun','太阳','tàiyáng','たいよう','taiyō','해','hae','日頭','ji̍t-thâu'],
+    ['🌛','moon','月亮','yuèliang','つき','tsuki','달','dal','月娘','gue̍h-niû'],
     ['⭐','star','星星','xīngxing','ほし','hoshi','별','byeol','星','tshenn'],
     ['🌸','flower','花','huā','はな','hana','꽃','kkot','花','hue'],
-    ['🌳','tree','树','shù','き','ki','나무','namu','樹仔','tshiū-á'],
+    ['🌲','tree','树','shù','き','ki','나무','namu','樹仔','tshiū-á'],
     ['🌧️','rain','雨','yǔ','あめ','ame','비','bi','雨','hōo'],
     ['☁️','cloud','云','yún','くも','kumo','구름','gureum','雲','hûn'],
     ['🌈','rainbow','彩虹','cǎihóng','にじ','niji','무지개','mujigae','虹','khīng'],
@@ -542,7 +759,7 @@ const emo = ch => EMO[ch] ? `<img class="emo" src="${EMO[ch]}" alt="" draggable=
 function refreshEmoji(){
   document.querySelectorAll('[data-emo]').forEach(el => { el.innerHTML = el.dataset.emo.split(' ').map(emo).join(' '); });
   renderChrome();
-  if (state.mode === 'explore') renderExplore(); else if (state.target) showRound(false);
+  redraw();
   $('#stars').innerHTML = `${emo('⭐')} ${state.stars}`;
 }
 fetch('little-words-img/emoji.json').then(r => r.ok ? r.json() : {}).then(d => { EMO = d; if (Object.keys(d).length) refreshEmoji(); }).catch(() => {});
@@ -556,7 +773,7 @@ const OL = '#4A2C2A', SKN = '#F9D7BD', SKD = '#EDB896', BLUSH = '#FF9E9E', IRIS 
 const o = (w = 2.6) => `stroke="${OL}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const spark = (x, y, s = 1) => `<path class="tw" d="M${x} ${y-6*s}L${x+1.8*s} ${y-1.8*s}L${x+6*s} ${y}L${x+1.8*s} ${y+1.8*s}L${x} ${y+6*s}L${x-1.8*s} ${y+1.8*s}L${x-6*s} ${y}L${x-1.8*s} ${y-1.8*s}Z" fill="#FFC93C" ${o(1.4)}/>`;
 const shine = (d, w = 3) => `<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="${w}" stroke-linecap="round"/>`;
-const svgA = (inner, bg) => `<svg class="art" viewBox="0 0 120 120" aria-hidden="true">${bg ? `<circle cx="60" cy="62" r="52" fill="${bg}"/>` : ''}${inner}</svg>`;
+const svgA = (inner, bg, mv = '') => `<svg class="art ${mv}" viewBox="0 0 120 120" aria-hidden="true">${bg ? `<circle cx="60" cy="62" r="52" fill="${bg}"/>` : ''}<g class="mv">${inner}</g></svg>`;
 /* draw shapes with one clean outer outline: outline copy underneath, fill copy on top */
 const solid = (shapes, fill, w = 5.2) => `<g fill="${OL}" stroke="${OL}" stroke-width="${w}" stroke-linejoin="round">${shapes}</g><g fill="${fill}">${shapes}</g>`;
 
@@ -566,6 +783,7 @@ function bigEye(cx, cy, left) {
   return `<ellipse cx="${cx}" cy="${cy}" rx="15" ry="17" fill="#fff" ${o()}/>
     <ellipse cx="${cx}" cy="${cy + 2}" rx="9.5" ry="12" fill="${IRIS}"/><ellipse cx="${cx}" cy="${cy + 3}" rx="4.6" ry="6" fill="#2B1410"/>
     <circle cx="${cx + 3.4}" cy="${cy - 2.6}" r="3.6" fill="#fff"/><circle cx="${cx - 3}" cy="${cy + 6}" r="1.7" fill="#fff"/>
+    <ellipse class="lid" cx="${cx}" cy="${cy}" rx="16.3" ry="18.3" fill="${SKN}" ${o()}/>
     <path d="M${cx - 16} ${cy - 3} Q${cx} ${cy - 23} ${cx + 16} ${cy - 3}" fill="none" ${o(4.2)}/>
     <path d="M${cx + 14 * out} ${cy - 8} l${5 * out} -5 M${cx + 10 * out} ${cy - 13} l${3 * out} -6" fill="none" ${o(2.6)}/>
     <path d="M${cx - 12} ${cy - 29} Q${cx} ${cy - 35} ${cx + 12} ${cy - 29}" fill="none" stroke="#5A3424" stroke-width="4.5" stroke-linecap="round"/>`;
@@ -638,10 +856,11 @@ function footArt() {
 }
 
 /* ---- people: chibi busts ---- */
-function chibiEyes(lx, rx, y, s = 1) {
+function chibiEyes(lx, rx, y, s = 1) { // each eye has a skin-coloured lid that drops down to blink
   return [lx, rx].map(x => `<ellipse cx="${x}" cy="${y}" rx="${4.6 * s}" ry="${6 * s}" fill="${IRIS}"/>
     <path d="M${x - 6.2 * s} ${y - 3.6 * s} Q${x} ${y - 9.4 * s} ${x + 6.2 * s} ${y - 3.6 * s}" fill="none" ${o(2.4 * s)}/>
-    <circle cx="${x + 1.7 * s}" cy="${y - 2 * s}" r="${1.9 * s}" fill="#fff"/><circle cx="${x - 1.5 * s}" cy="${y + 2.5 * s}" r="${.9 * s}" fill="#fff"/>`).join('');
+    <circle cx="${x + 1.7 * s}" cy="${y - 2 * s}" r="${1.9 * s}" fill="#fff"/><circle cx="${x - 1.5 * s}" cy="${y + 2.5 * s}" r="${.9 * s}" fill="#fff"/>
+    <ellipse class="lid" cx="${x}" cy="${y - .5 * s}" rx="${6.4 * s}" ry="${7.2 * s}" fill="${SKN}"/>`).join('');
 }
 function person(p) {
   const hair = p.hair || '#3B2226', s = p.scale || 1;
@@ -680,9 +899,9 @@ function person(p) {
     <ellipse cx="37" cy="70" rx="6" ry="3.2" fill="${BLUSH}" opacity=".6"/><ellipse cx="83" cy="70" rx="6" ry="3.2" fill="${BLUSH}" opacity=".6"/>
     ${p.beard ? `<path d="M30 62 C30 98 90 98 90 62 C86 80 74 82 60 82 C46 82 34 80 30 62 Z" fill="${hair}" ${o(2)}/>` : ''}
     ${mouth}${p.face || ''}`;
-  if (p.headOnly) return `<g transform="translate(0 10)">${head}</g>`;
+  if (p.headOnly) return `<g transform="translate(0 10)"><g class="hd">${head}</g></g>`;
   const inner = `<rect x="53" y="80" width="14" height="14" rx="5" fill="${SKN}" ${o()}/>
-    <path d="M24 124 C24 100 40 90 60 90 C80 90 96 100 96 124 Z" fill="${p.shirt}" ${o()}/>${p.body || ''}${head}`;
+    <path d="M24 124 C24 100 40 90 60 90 C80 90 96 100 96 124 Z" fill="${p.shirt}" ${o()}/>${p.body || ''}<g class="hd">${head}</g>`;
   return s === 1 ? inner : `<g transform="translate(${(1 - s) * 60} ${(1 - s) * 120}) scale(${s})">${inner}</g>`;
 }
 const GLASSES = `<rect x="36" y="53" width="20" height="15" rx="5" fill="#fff" fill-opacity=".25" ${o(2.2)}/><rect x="64" y="53" width="20" height="15" rx="5" fill="#fff" fill-opacity=".25" ${o(2.2)}/><path d="M56 59 H64 M36 58 L28 56 M84 58 L92 56" fill="none" ${o(2.2)}/>`;
@@ -704,11 +923,12 @@ const PEOPLE = {
   grandma:  { style:'bun', hair:'#D5D7DE', brow:'#B9BCC6', shirt:'#3BB273', bg:'#E3F4E8', face:GLASSES },
   grandpa2: { style:'bald', hair:'#D5D7DE', brow:'#B9BCC6', shirt:'#2E8B9E', bg:'#DDF1F5', face:MUSTACHE('#D5D7DE') + `<path d="M26 42 C28 12 92 12 94 42 Q60 32 26 42 Z" fill="#B07A4A" ${o()}/>` },
   grandma2: { style:'curly', hair:'#D5D7DE', brow:'#B9BCC6', shirt:'#C2417F', bg:'#FBE1EE', body:PEARLS },
-  baby:     { style:'tuft', hair:'#6B3E26', shirt:'#8FD3FE', bg:'#E3F3FF', pacifier:true, scale:.86 },
+  baby:     { move:'rock', style:'tuft', hair:'#6B3E26', shirt:'#8FD3FE', bg:'#E3F3FF', pacifier:true, scale:.86 },
   uncle:    { style:'short', shirt:'#2E8B57', bg:'#E0F2E6', beard:true },
   aunt:     { style:'curly', hair:'#4A2A20', shirt:'#FF8C2B', bg:'#FFE9D6', face:EARRINGS },
-  teacher:  { style:'bun', hair:'#4A2A20', shirt:'#3BB273', bg:'#E3F4E8', face:GLASSES, body:`<rect x="70" y="100" width="28" height="20" rx="3" fill="#F25F4C" ${o(2)}/><path d="M84 100 V120" ${o(1.4)}/>` },
-  doctor:   { style:'short', shirt:'#FFFFFF', bg:'#DFF3FF', body:`<path d="M50 90 L60 106 L70 90" fill="#8FD3FE" ${o(2)}/><path d="M44 94 C40 110 54 116 58 106" fill="none" stroke="#5A6390" stroke-width="3"/><circle cx="58" cy="106" r="4" fill="#C9CCD6" ${o(1.4)}/>` },
+  teacher:  { style:'bun', hair:'#4A2A20', shirt:'#3BB273', bg:'#E3F4E8', face:GLASSES, // her book opens and closes
+              body:`<rect x="62" y="98" width="20" height="22" fill="#FFF8E7" ${o(2)}/><rect x="82" y="98" width="20" height="22" fill="#FFF8E7" ${o(2)}/><path d="M66 104h12M66 110h9M86 104h12M86 110h9" stroke="#8E5BD9" stroke-width="2" stroke-linecap="round"/><rect class="cover" x="82" y="97" width="21" height="24" rx="2" fill="#F25F4C" ${o(2)}/>` },
+  doctor:   { style:'short', shirt:'#FFFFFF', bg:'#DFF3FF', body:`<path d="M50 90 L60 106 L70 90" fill="#8FD3FE" ${o(2)}/><g class="swing"><path d="M44 94 C40 110 54 116 58 106" fill="none" stroke="#5A6390" stroke-width="3"/><circle cx="58" cy="106" r="4" fill="#C9CCD6" ${o(1.4)}/></g>` },
   police:   { style:'short', shirt:'#2B3F8C', bg:'#DDE4FF', body:STAR(78, 104, .6), face:`<path d="M24 40 C24 8 96 8 96 40 Z" fill="#2B3F8C" ${o()}/><path d="M22 41 Q60 51 98 41" fill="none" stroke="${OL}" stroke-width="5.5" stroke-linecap="round"/>${STAR(60, 26, .6)}` },
   fire:     { style:'short', shirt:'#F2B233', bg:'#FFE3DE', body:`<path d="M30 110 H90" stroke="#F4F4F6" stroke-width="5"/>`, face:`<path d="M22 44 C22 2 98 2 98 44 Z" fill="#E8413C" ${o()}/><ellipse cx="60" cy="44" rx="41" ry="6" fill="#C62E2E" ${o()}/><path d="M53 18 H67 V29 L60 34 L53 29 Z" fill="#FFC93C" ${o(1.4)}/>` },
   nurse:    { style:'ponytail', hair:'#4A2A20', shirt:'#FF8FB8', bg:'#FFE3EC',
@@ -725,29 +945,29 @@ const PEOPLE = {
   builder:  { style:'short', shirt:'#4EA8DE', bg:'#FFF2C7', grin:true,
               face:`<path d="M26 42 C26 8 94 8 94 42 Z" fill="#FFC93C" ${o()}/><rect x="20" y="38" width="80" height="9" rx="4.5" fill="#F2B233" ${o()}/><path d="M60 12 V38" stroke="#F2B233" stroke-width="6"/>`,
               body:`<path d="M34 96 L42 124 H78 L86 96 C78 92 70 92 66 96 L60 110 L54 96 C50 92 42 92 34 96 Z" fill="#FF8C2B" ${o(2)}/><path d="M38 114 H82" stroke="#FFFFFF" stroke-width="4"/>` },
-  astronaut:{ style:'short', hair:'#6B3E26', shirt:'#F4F4F6', bg:'#2B3A78', grin:true,
+  astronaut:{ move:'float', style:'short', hair:'#6B3E26', shirt:'#F4F4F6', bg:'#2B3A78', grin:true,
               body:`<rect x="40" y="86" width="40" height="9" rx="4.5" fill="#C9CCD6" ${o(2)}/><rect x="66" y="104" width="14" height="10" rx="2" fill="#4EA8DE" ${o(1.4)}/><circle cx="48" cy="109" r="5" fill="#F25F4C" ${o(1.4)}/>`,
               face:`<circle cx="60" cy="54" r="43" fill="#BDE3FF" fill-opacity=".22" ${o(3)}/>${shine('M30 36 q10 -16 28 -20', 4.5)}${spark(104, 18)}${spark(14, 100, .7)}` },
   driver:   { style:'short', shirt:'#8FD3FE', bg:'#DDE4FF', grin:true,
               face:`<path d="M28 40 C28 14 92 14 92 40 Z" fill="#4E6FB8" ${o()}/><path d="M28 40 Q62 34 98 44 Q62 50 28 42 Z" fill="#2B3F8C" ${o(2)}/>`,
-              body:`<circle cx="60" cy="114" r="19" fill="none" stroke="${OL}" stroke-width="10"/><circle cx="60" cy="114" r="19" fill="none" stroke="#5A6390" stroke-width="5.5"/><path d="M41 114 H79 M60 114 V126" stroke="#5A6390" stroke-width="5"/><circle cx="60" cy="114" r="5.5" fill="#FFC93C" ${o(1.4)}/>` },
+              body:`<g class="steer"><circle cx="60" cy="114" r="19" fill="none" stroke="${OL}" stroke-width="10"/><circle cx="60" cy="114" r="19" fill="none" stroke="#5A6390" stroke-width="5.5"/><path d="M41 114 H79 M60 114 V126" stroke="#5A6390" stroke-width="5"/><circle cx="60" cy="114" r="5.5" fill="#FFC93C" ${o(1.4)}/></g>` },
   artist:   { style:'pigtails', hair:'#6B3E26', shirt:'#8E5BD9', bg:'#EDE3FF',
               face:`<ellipse cx="52" cy="24" rx="32" ry="12" transform="rotate(-10 52 24)" fill="#E8413C" ${o()}/><path d="M50 13 l-1 -6" ${o(3)}/>`,
-              body:`<path d="M62 102 C62 90 94 88 98 102 C102 116 86 124 76 118 C72 116 74 110 68 112 C62 114 62 106 62 102 Z" fill="#F6C89F" ${o(2)}/><circle cx="72" cy="100" r="3.4" fill="#F25F4C"/><circle cx="82" cy="97" r="3.4" fill="#4EA8DE"/><circle cx="91" cy="103" r="3.4" fill="#FFC93C"/><circle cx="88" cy="112" r="3.4" fill="#3BB273"/>` },
+              body:`<path d="M62 102 C62 90 94 88 98 102 C102 116 86 124 76 118 C72 116 74 110 68 112 C62 114 62 106 62 102 Z" fill="#F6C89F" ${o(2)}/><circle class="pop" cx="72" cy="100" r="3.4" fill="#F25F4C"/><circle class="pop n2" cx="82" cy="97" r="3.4" fill="#4EA8DE"/><circle class="pop n3" cx="91" cy="103" r="3.4" fill="#FFC93C"/><circle class="pop n4" cx="88" cy="112" r="3.4" fill="#3BB273"/>` },
   scientist:{ style:'curly', hair:'#6B3E26', shirt:'#FFFFFF', bg:'#E3F3FF',
               face:`<rect x="33" y="33" width="23" height="13" rx="6.5" fill="#8FD3FE" ${o(2)}/><rect x="64" y="33" width="23" height="13" rx="6.5" fill="#8FD3FE" ${o(2)}/><path d="M56 39 H64" ${o(2)}/>`,
-              body:`<path d="M50 90 L60 108 L70 90" fill="#4EA8DE" ${o(2)}/><rect x="86" y="88" width="10" height="14" rx="2" fill="#fff" ${o(2)}/><path d="M87 101 L76 121 H106 L95 101 Z" fill="#7CE0A3" ${o(2)}/><circle cx="88" cy="114" r="2.4" fill="#fff"/><circle cx="94" cy="109" r="1.6" fill="#fff"/>` },
+              body:`<path d="M50 90 L60 108 L70 90" fill="#4EA8DE" ${o(2)}/><rect x="86" y="88" width="10" height="14" rx="2" fill="#fff" ${o(2)}/><path d="M87 101 L76 121 H106 L95 101 Z" fill="#7CE0A3" ${o(2)}/><circle class="bubble" cx="88" cy="114" r="2.4" fill="#fff"/><circle class="bubble n2" cx="94" cy="109" r="1.8" fill="#fff"/><circle class="bubble n3" cx="91" cy="99" r="2" fill="#fff"/>` },
   mail:     { style:'short', hair:'#4A2A20', shirt:'#3BB273', bg:'#E3F4E8', grin:true,
               face:`<path d="M28 40 C28 14 92 14 92 40 Z" fill="#2E8B57" ${o()}/><path d="M28 40 Q62 34 98 44 Q62 50 28 42 Z" fill="#1F6B42" ${o(2)}/>`,
-              body:`<path d="M34 94 L84 126" stroke="#8B5A2B" stroke-width="6"/><rect x="62" y="98" width="32" height="21" rx="3" fill="#fff" ${o(2)}/><path d="M62 98 L78 110 L94 98" fill="none" ${o(2)}/>` },
+              body:`<path d="M34 94 L84 126" stroke="#8B5A2B" stroke-width="6"/><g class="hop"><rect x="62" y="98" width="32" height="21" rx="3" fill="#fff" ${o(2)}/><path d="M62 98 L78 110 L94 98" fill="none" ${o(2)}/></g>` },
   singer:   { style:'pigtails', hair:'#4A2A20', shirt:'#F25F4C', bg:'#FBE1EE', grin:true,
-              face:`<ellipse cx="102" cy="38" rx="5" ry="4" fill="#8E5BD9" ${o(1.4)}/><path d="M106.5 37 V18 Q112 20 114 26" fill="none" ${o(2.2)}/><ellipse cx="14" cy="34" rx="4.4" ry="3.6" fill="#FF8FB8" ${o(1.4)}/><path d="M18 33 V16 Q23 18 25 23" fill="none" ${o(2)}/>`,
+              face:`<g class="note"><ellipse cx="102" cy="38" rx="5" ry="4" fill="#8E5BD9" ${o(1.4)}/><path d="M106.5 37 V18 Q112 20 114 26" fill="none" ${o(2.2)}/></g><g class="note n2"><ellipse cx="14" cy="34" rx="4.4" ry="3.6" fill="#FF8FB8" ${o(1.4)}/><path d="M18 33 V16 Q23 18 25 23" fill="none" ${o(2)}/></g>`,
               body:`<rect x="72" y="98" width="8" height="26" rx="3" fill="#5A6390" ${o(2)}/><circle cx="76" cy="93" r="8" fill="#C9CCD6" ${o(2)}/><path d="M71 91 h10 M71 95 h10" stroke="#9AA0A6" stroke-width="1.4"/>` },
   fisher:   { style:'short', hair:'#4A2A20', shirt:'#2E8B9E', bg:'#DDF1F5', grin:true,
               face:`<path d="M30 40 C30 14 90 14 90 40 Z" fill="#FFC93C" ${o()}/><path d="M16 44 Q60 30 104 44 L98 50 Q60 40 22 50 Z" fill="#FFC93C" ${o()}/>`,
-              body:`<path d="M60 110 C68 98 88 98 94 110 C88 122 68 122 60 110 Z" fill="#4EA8DE" ${o(2)}/><path d="M94 110 L108 101 V119 Z" fill="#4EA8DE" ${o(2)}/><circle cx="69" cy="108" r="2.2" fill="${OL}"/><path d="M78 104 q3 6 0 12" fill="none" stroke="#2E7BB8" stroke-width="2"/>` },
+              body:`<g class="fishy"><path d="M60 110 C68 98 88 98 94 110 C88 122 68 122 60 110 Z" fill="#4EA8DE" ${o(2)}/><path d="M94 110 L108 101 V119 Z" fill="#4EA8DE" ${o(2)}/><circle cx="69" cy="108" r="2.2" fill="${OL}"/><path d="M78 104 q3 6 0 12" fill="none" stroke="#2E7BB8" stroke-width="2"/></g>` },
   dentist:  { style:'ponytail', hair:'#6B3E26', shirt:'#FFFFFF', bg:'#DFF3FF',
-              body:`<path d="M50 90 L60 104 L70 90" fill="#7CE0A3" ${o(2)}/><g transform="translate(30 94) scale(.25)">${PART.tooth()}</g><rect x="82" y="92" width="7" height="32" rx="3.5" fill="#4EA8DE" ${o(2)}/><rect x="79" y="82" width="13" height="12" rx="3" fill="#fff" ${o(2)}/><path d="M82 82 v-4 M85.5 82 v-4 M89 82 v-4" stroke="#8FD3FE" stroke-width="2.4" stroke-linecap="round"/>` },
+              body:`<path d="M50 90 L60 104 L70 90" fill="#7CE0A3" ${o(2)}/><g transform="translate(30 94) scale(.25)">${PART.tooth()}</g><g class="brush"><rect x="82" y="92" width="7" height="32" rx="3.5" fill="#4EA8DE" ${o(2)}/><rect x="79" y="82" width="13" height="12" rx="3" fill="#fff" ${o(2)}/><path d="M82 82 v-4 M85.5 82 v-4 M89 82 v-4" stroke="#8FD3FE" stroke-width="2.4" stroke-linecap="round"/></g>` },
   baker:    { style:'short', hair:'#6B3E26', shirt:'#E0A458', bg:'#F3E6D8', grin:true,
               face:`<path d="M28 40 C16 30 26 6 44 14 C50 2 70 2 76 14 C94 6 104 30 92 40 Z" fill="#FFF4E0" ${o()}/>`,
               body:`<path d="M42 100 H78 V124 H42 Z" fill="#fff" ${o(2)}/><path d="M62 106 C62 94 98 92 100 106 V120 H62 Z" fill="#E0A458" ${o(2)}/><path d="M71 100 l4 6 M81 98 l4 6 M90 100 l3 5" stroke="#B07A4A" stroke-width="2.4" stroke-linecap="round"/>` },
@@ -756,13 +976,16 @@ const ART = {
   'g-family': () => svgA(`<g transform="translate(-8 18) scale(.62)">${person(PEOPLE.dad)}</g><g transform="translate(54 18) scale(.62)">${person(PEOPLE.mom)}</g><g transform="translate(26 50) scale(.54)">${person(PEOPLE.lilsis)}</g>${spark(60, 22)}`, '#FFF2C7'),
   'g-friend': () => svgA(`<g transform="translate(-8 30) scale(.62)">${person(PEOPLE.bigbro)}</g><g transform="translate(54 30) scale(.62)">${person(PEOPLE.lilsis)}</g><path class="beat" d="M60 42 C51 36 53 29 57 30 C58.5 30.4 60 31.8 60 33.5 C60 31.8 61.5 30.4 63 30 C67 29 69 36 60 42 Z" fill="#F25F4C" ${o(1.4)}/>`, '#DDF5E5'),
 };
-Object.entries(PART).forEach(([k, f]) => { ART['b-' + k] = () => svgA(f()); });
-Object.entries(PEOPLE).forEach(([k, p]) => { ART['p-' + k] = () => svgA(person(p), p.bg); });
+/* how each drawn picture moves (CSS classes mv-*; see the "moving pictures" styles) */
+const PART_MOVE = { eyes:'blink', ear:'wiggle', nose:'sniff', mouth:'chomp', tongue:'wag', lips:'kiss', tooth:'bob', heart:'', bone:'wiggle',
+  hand:'wave', finger:'wag', nails:'bob', foot:'tap', toes:'wiggle', arm:'flex', knee:'flex', hair:'sway', face:'', head:'tilt', shoulder:'shrug' };
+Object.entries(PART).forEach(([k, f]) => { ART['b-' + k] = () => svgA(f(), null, 'mv-' + (PART_MOVE[k] || 'none')); });
+Object.entries(PEOPLE).forEach(([k, p]) => { ART['p-' + k] = () => svgA(person(p), p.bg, 'mv-' + (p.move || 'person')); });
 const artHTML = key => (ART[key] ? ART[key]() : '');
 
 /* dice-style spots on a 3×3 board (cells 0–8); 10 uses two rows of five */
 const SPOTS = {1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8], 7:[0,2,3,4,5,6,8], 8:[0,1,2,3,5,6,7,8], 9:[0,1,2,3,4,5,6,7,8]};
-const NUM_FRIEND = ['', '🐶','🐱','🍎','🐟','🌸','🚗','🍓','🐥','⭐','🎈','🐞','🍬','🐠','🌼','🍪','🦋','🐝','🍭','🐸','🌟'];
+const NUM_FRIEND = ['', '🐕','🐱','🍎','🐟','🌸','🚗','🍓','🐥','⭐','🎈','🐞','🍬','🐠','🌼','🍪','🦋','🐝','🍭','🐸','🌟'];
 const frame = (f, filled, start) => `<div class="cnt g5">${Array.from({length:10}, (_, i) =>
   i < filled ? `<span style="--i:${start + i}">${emo(f)}</span>` : '<span></span>').join('')}</div>`;
 function countHTML(n){
@@ -776,14 +999,67 @@ function countHTML(n){
   }).join('')}</div>`;
 }
 /* ABC: capital + small letter, with a little picture of a word that starts with it */
-const LETTER_PIC = { A:'🍎', B:'⚽', C:'🐱', D:'🐶', E:'🥚', F:'🐟', G:'🍇', H:'🎩', I:'🍦', J:'🧃', K:'🪁', L:'🦁', M:'🐵',
-  N:'👃', O:'🍊', P:'🐷', Q:'👸', R:'🐰', S:'☀️', T:'🐯', U:'☂️', V:'🎻', W:'🍉', X:'🦊', Y:'🪀', Z:'🦓' };
+const LETTER_PIC = { A:'🍎', B:'⚽', C:'🐱', D:'🐕', E:'🥚', F:'🐟', G:'🍇', H:'🎩', I:'🍦', J:'🧃', K:'🪁', L:'🦁', M:'🐒',
+  N:'👃', O:'🍊', P:'🐖', Q:'👸', R:'🐇', S:'🌞', T:'🐅', U:'☂️', V:'🎻', W:'🍉', X:'🦊', Y:'🪀', Z:'🦓' };
 const LETTER_COL = ['#F25F4C', '#FF8C2B', '#3BB273', '#3A86FF', '#8E5BD9', '#E85D9E'];
-const picHTML = w => w.letter ? `<div class="letter-pic" aria-hidden="true" style="--lcol:${LETTER_COL[w.letter.charCodeAt(0) % 6]}"><span class="up">${w.letter}</span><span class="lo">${w.letter.toLowerCase()}</span><span class="ex">${emo(LETTER_PIC[w.letter])}</span></div>`
+/* emoji pictures: data-anim marks where Google's animated version (if any) is played; others get a gentle CSS move */
+const idleMove = () => state.topic === 'go' ? 'drive' : 'bob';
+const picHTML = w => w.letter ? `<div class="letter-pic" aria-hidden="true" style="--lcol:${LETTER_COL[w.letter.charCodeAt(0) % 6]}"><span class="up">${w.letter}</span><span class="lo">${w.letter.toLowerCase()}</span><span class="ex" data-anim="${LETTER_PIC[w.letter]}">${emo(LETTER_PIC[w.letter])}</span></div>`
   : w.pic.startsWith('svg:') ? artHTML(w.pic.slice(4))
   : w.color ? `<div class="blob" style="background:${w.pic}"></div>`
   : w.num ? `<div class="num-pic" aria-hidden="true"><div class="num">${w.num}</div>${countHTML(w.num)}</div>`
-  : `<div class="pic" aria-hidden="true">${emo(w.pic)}</div>`;
+  : `<div class="pic idle-${idleMove()}" aria-hidden="true" data-anim="${w.pic}">${emo(w.pic)}</div>`;
+
+/* ---------- moving pictures: Google Noto animated emoji (Lottie, CC BY 4.0), bundled with the game ----------
+   The player (lottie-web, MIT) and one animation file per topic are stored next to the page, so every device plays the same thing.
+   Only cards on screen play; the rest pause. With "reduce motion" switched on in the device settings, pictures stay still. */
+const ANIM = {}, ANIM_LOADED = new Set(), LIVE = [];
+/* pictures move unless the grown-up turned them off with the ✨ button (remembered) or the device asks for reduced motion */
+let motionPref = true;
+try { motionPref = localStorage.getItem('lw-motion') !== 'off'; } catch(e) {}
+const REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+let STILL = REDUCED || !motionPref;
+document.body.classList.toggle('still', STILL);
+let lottieReady = null;
+function loadLottie(){
+  if (!lottieReady) lottieReady = new Promise(res => {
+    const add = (src, next) => { const s = document.createElement('script'); s.src = src; s.onload = () => res(window.lottie); s.onerror = next; document.head.appendChild(s); };
+    add('little-words-img/lottie_light.min.js', () => add('https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie_light.min.js', () => res(null)));
+  });
+  return lottieReady;
+}
+function loadAnim(id){
+  const t = TOPICS.find(t => t.id === id);
+  if (STILL || ANIM_LOADED.has(id) || !t || !t.rows.some(r => !/^(#|n:|svg:)/.test(r[0]))) return; // drawn/colour/number topics have no file
+  ANIM_LOADED.add(id);
+  Promise.all([loadLottie(), fetch(`little-words-img/anim-${id}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}))])
+    .then(([lib, d]) => { for (const [k, v] of Object.entries(d)) ANIM[k] = JSON.stringify(v); if (lib) mountAnims(); });
+}
+const seen = 'IntersectionObserver' in window ? new IntersectionObserver(list => list.forEach(e => {
+  const a = e.target._anim; if (a) e.isIntersecting ? a.play() : a.pause();
+}), { rootMargin: '80px' }) : null;
+function mountAnims(){
+  if (STILL || !window.lottie) return;
+  stage.querySelectorAll('[data-anim]:not(.lot)').forEach(el => {
+    const data = ANIM[el.dataset.anim]; if (!data) return;
+    el.classList.add('lot');
+    const box = document.createElement('div'); box.className = 'lot-box'; el.appendChild(box);
+    const a = lottie.loadAnimation({ container: box, renderer: 'svg', loop: true, autoplay: !seen, animationData: JSON.parse(data) });
+    a.addEventListener('DOMLoaded', () => el.classList.add('lot-on')); // hide the still picture once the moving one is drawn
+    el._anim = a; LIVE.push(a); if (seen) seen.observe(el);
+  });
+}
+function setStage(html){ // every redraw of the cards goes through here so old animations are cleaned up
+  while (LIVE.length) { try { LIVE.pop().destroy(); } catch(e) {} }
+  if (seen) seen.disconnect();
+  stage.innerHTML = html;
+  mountAnims();
+}
+/* a tapped or spoken card: its animation speeds up for a moment */
+function cheerAnim(card){
+  const a = card && card.querySelector('.lot') && card.querySelector('.lot')._anim; if (!a) return;
+  a.setSpeed(1.8); a.goToAndPlay(0, true); setTimeout(() => a.setSpeed(1), 1600);
+}
 const wordsHTML = w => `<div class="words ${active().length===1?'solo':''}">${active().filter((l, i, a) => a.findIndex(m => w[m].w === w[l].w) === i).map(l =>
   `<div class="wd"><span class="w t-${l}" style="--lc:${LANGS[l].color}">${w[l].w}</span>${w[l].r ? `<span class="r">${w[l].r}</span>` : ''}</div>`).join('')}</div>`;
 const label = key => active().map(l => `<span class="t-${l}">${LANGS[l].ui[key]}</span>`).join(' ');
@@ -825,7 +1101,7 @@ function loadPack(l, pack){ // one file per language per topic, plus a "common" 
   fetch(`little-words-audio/clips-${key}.json`).then(r => r.ok ? r.json() : {}).then(d => { Object.assign(CLIPS[l], d); }).catch(() => LOADED.delete(key));
 }
 function loadClips(l){ loadPack(l, 'common'); loadPack(l, state.topic); }
-const loadTopicClips = () => active().forEach(loadClips);
+const loadTopicClips = () => { active().forEach(loadClips); loadAnim(state.topic); };
 /* ---------- background music: an original, gentle music-box tune played live with Web Audio (no music files) ----------
    It plays softly, dips while a word is being spoken, and pauses when the page is hidden. */
 const MUSIC = (() => {
@@ -929,12 +1205,15 @@ const askParts = (w, l) => LANGS[l].wordOnly ? [[w[l].w, l, 0], [LANGS[l].ask, l
 
 /* ---------- chrome ---------- */
 function renderLangs(){
+  $('#lang-val').innerHTML = active().map(l => `<span class="t-${l}">${LANGS[l].name}</span>`).join('<span aria-hidden="true">·</span>');
   $('#langs').innerHTML = ORDER.map(l =>
-    `<button class="chip lang" data-lang="${l}" aria-pressed="${state.langs.includes(l)}" style="--dot:${LANGS[l].color}"><span class="dot"></span><span class="t-${l}">${LANGS[l].name}</span></button>`).join('');
+    `<button class="opt" data-lang="${l}" aria-pressed="${state.langs.includes(l)}" style="--dot:${LANGS[l].color}"><span class="dot"></span><span class="t-${l}">${LANGS[l].name}</span><span class="tick" aria-hidden="true">✓</span></button>`).join('');
 }
 function renderModes(){
-  $('#m-explore').innerHTML = `${emo('👀')} ${label('look')}`;
+  $('#m-explore').innerHTML = `${emo('📖')} ${label('look')}`;
   $('#m-quiz').innerHTML = `${emo('🔍')} ${label('find')}`;
+  $('#m-match').innerHTML = `${emo('🃏')} ${label('match')}`;
+  $('#m-link').innerHTML = `${emo('✏️')} ${label('link')}`;
   $('#auto').innerHTML = `${autoOn ? '⏹' : '▶'} ${label('auto')}`;
   $('#auto').setAttribute('aria-pressed', autoOn);
   $('#auto').hidden = state.mode !== 'explore';
@@ -950,7 +1229,7 @@ async function autoRead(){
     if (!autoOn || !tile.isConnected) break;
     const w = topic().words[+tile.dataset.i];
     tile.scrollIntoView({ block:'nearest', behavior:'smooth' });
-    tile.classList.remove('talking'); void tile.offsetWidth; tile.classList.add('talking');
+    tile.classList.remove('talking'); void tile.offsetWidth; tile.classList.add('talking'); cheerAnim(tile);
     const done = await say(active().map(l => [w[l].w, l]));
     if (!done) break;
     await new Promise(r => setTimeout(r, 450));
@@ -958,11 +1237,27 @@ async function autoRead(){
   stopAuto();
 }
 $('#auto').onclick = () => { if (autoOn) { stopAuto(); stopAll(); } else autoRead(); };
+const topicName = t => `${emo(t.icon)} ${active().filter((l, i, a) => a.findIndex(m => t.name[m] === t.name[l]) === i).map(l => `<span class="t-${l}">${t.name[l]}</span>`).join(' ')}`;
 function renderTopics(){
+  $('#topic-val').innerHTML = topicName(topic());
   $('#topics').innerHTML = TOPICS.map(t =>
-    `<button class="chip" data-topic="${t.id}" aria-pressed="${t.id===state.topic}">${emo(t.icon)} ${active().filter((l, i, a) => a.findIndex(m => t.name[m] === t.name[l]) === i).map(l => `<span class="t-${l}">${t.name[l]}</span>`).join(' ')}</button>`).join('');
+    `<button class="opt" data-topic="${t.id}" aria-pressed="${t.id===state.topic}"><span class="names">${topicName(t)}</span><span class="tick" aria-hidden="true">✓</span></button>`).join('');
 }
 function renderChrome(){ renderLangs(); renderModes(); renderTopics(); }
+
+/* open one picker at a time */
+function openPicker(which, open){
+  ['lang', 'topic'].forEach(p => {
+    const on = p === which ? (open === undefined ? $(`#${p}-panel`).hidden : open) : false;
+    $(`#${p}-panel`).hidden = !on;
+    $(`#${p}-btn`).setAttribute('aria-expanded', on);
+  });
+}
+$('#lang-btn').onclick = () => openPicker('lang');
+$('#topic-btn').onclick = () => openPicker('topic');
+$('#lang-done').onclick = () => openPicker('lang', false);
+// tapping anywhere outside the pickers closes an open list
+document.addEventListener('click', e => { if (!e.composedPath().some(n => n.classList && n.classList.contains('pickers'))) openPicker(null); });
 
 $('#langs').addEventListener('click', e => {
   const b = e.target.closest('[data-lang]'); if (!b) return;
@@ -972,19 +1267,19 @@ $('#langs').addEventListener('click', e => {
   stopAuto();
   try { localStorage.setItem('lw-langs', JSON.stringify(state.langs)); } catch(e) {}
   renderChrome();
-  if (state.mode === 'explore') renderExplore(); else showRound(false);
+  redraw();
 });
 $('#topics').addEventListener('click', e => {
   const b = e.target.closest('[data-topic]'); if (!b) return;
-  state.topic = b.dataset.topic; loadTopicClips(); renderTopics(); render();
+  state.topic = b.dataset.topic; loadTopicClips(); renderTopics(); render(); openPicker('topic', false);
   if (state.mode === 'explore') { const t = topic(); sayEach(l => t.name[l]); }
 });
 
 /* ---------- explore ---------- */
 function renderExplore(){
   const words = topic().words;
-  stage.innerHTML = `<div class="grid ${words.length % 5 === 0 && words.length % 4 ? 'g5' : ''}">${words.map((w,i) => `
-    <button class="tile" data-i="${i}" aria-label="${w.en.w}">${picHTML(w)}${wordsHTML(w)}</button>`).join('')}</div>`;
+  setStage(`<div class="grid ${words.length % 5 === 0 && words.length % 4 ? 'g5' : ''}">${words.map((w,i) => `
+    <button class="tile" data-i="${i}" aria-label="${w.en.w}">${picHTML(w)}${wordsHTML(w)}</button>`).join('')}</div>`);
 }
 
 /* ---------- quiz ---------- */
@@ -1005,7 +1300,7 @@ function newRound(){
 }
 function showRound(speak){
   const t = state.target, words = topic().words;
-  stage.innerHTML = `
+  setStage(`
     <div style="display:flex;flex-direction:column;gap:16px">
       <div class="ask">
         <div class="ask-text">${active().map(l => `<div class="t-${l}">${question(t,l)}</div>`).join('')}</div>
@@ -1015,7 +1310,7 @@ function showRound(speak){
         ${opts.map(w => `<button class="tile choice ${state.solved && w===t ? 'right' : ''}" data-w="${words.indexOf(w)}" aria-label="${w.en.w}">${picHTML(w)}${wordsHTML(w)}</button>`).join('')}
       </div>
       <div class="cheer" id="cheer" aria-live="polite"></div>
-    </div>`;
+    </div>`);
   if (state.solved) addNext();
   if (speak) askAloud();
 }
@@ -1031,7 +1326,7 @@ function onChoice(btn){
   const w = topic().words[+btn.dataset.w];
   if (w === state.target){
     state.solved = true;
-    btn.classList.add('right');
+    btn.classList.add('right'); cheerAnim(btn);
     const k = Math.floor(Math.random()*4);
     $('#cheer').innerHTML = active().map(l => `<span class="t-${l}">${LANGS[l].cheers[k]}</span>`).join('');
     say(active().flatMap(l => [[LANGS[l].cheers[k], l], [w[l].w, l]]));
@@ -1059,12 +1354,181 @@ function addStar(btn){
 }
 
 /* ---------- wiring ---------- */
-function render(){ state.mode === 'explore' ? renderExplore() : newRound(); }
+/* ---------- match: a memory game. Cards start face down; flip two to find the same picture. ---------- */
+const match = { cards: [], open: [], lock: false, pairs: 3, found: 0 };
+try { const p = +localStorage.getItem('lw-pairs'); if ([3, 4, 6].includes(p)) match.pairs = p; } catch(e) {}
+function newMatch(){
+  const words = topic().words;
+  // pick words that look and sound different in the languages being played (never two grandmas)
+  const pick = [];
+  for (const w of shuffle(words)) {
+    if (pick.length === match.pairs) break;
+    if (!pick.some(p => active().some(l => p[l].w === w[l].w))) pick.push(w);
+  }
+  match.cards = shuffle([...pick, ...pick]).map(w => ({ w, up: false, done: false }));
+  match.open = []; match.lock = false; match.found = 0;
+  renderMatch();
+}
+function renderMatch(){
+  const words = topic().words, n = match.cards.length / 2;
+  const allDone = match.found === n;
+  setStage(`
+    <div class="match">
+      <div class="row match-bar">
+        <span class="label">Pairs</span>
+        ${[3, 4, 6].map(p => `<button class="chip" data-pairs="${p}" aria-pressed="${p === match.pairs}">${p}</button>`).join('')}
+        <button class="chip again2" id="match-new">↻ ${label('again2')}</button>
+      </div>
+      <div class="mgrid p${n}">
+        ${match.cards.map((c, i) => `<button class="tile mcard ${c.up || c.done ? 'up' : ''} ${c.done ? 'matched' : ''}" data-c="${i}" aria-label="${c.up || c.done ? c.w.en.w : 'card'}">
+          <span class="m-back" aria-hidden="true">${emo('⭐')}</span>
+          <span class="m-front">${picHTML(c.w)}${wordsHTML(c.w)}</span></button>`).join('')}
+      </div>
+      <div class="cheer" id="cheer" aria-live="polite">${allDone ? active().map(l => `<span class="t-${l}">${LANGS[l].cheers[0]}</span>`).join('') : ''}</div>
+    </div>`);
+}
+function flipCard(btn){
+  const c = match.cards[+btn.dataset.c];
+  if (match.lock || c.up || c.done) return;
+  c.up = true; match.open.push(c);
+  btn.classList.add('up', 'flip'); btn.setAttribute('aria-label', c.w.en.w);
+  setTimeout(() => btn.classList.remove('flip'), 400);
+  if (match.open.length < 2) { sayEach(l => c.w[l].w); return; }
+  const [a, b] = match.open; match.open = [];
+  if (a.w === b.w) {
+    a.done = b.done = true; match.found++;
+    const k = Math.floor(Math.random() * 4);
+    stage.querySelectorAll('.mcard').forEach(el => { if (match.cards[+el.dataset.c].done) el.classList.add('matched'); });
+    addStar(btn); cheerAnim(btn);
+    say(active().flatMap(l => [[b.w[l].w, l], [LANGS[l].cheers[k], l]]));
+    if (match.found === match.cards.length / 2) setTimeout(() => {
+      $('#cheer').innerHTML = active().map(l => `<span class="t-${l}">${LANGS[l].cheers[0]}</span>`).join('');
+      stage.querySelectorAll('.mcard').forEach(el => { el.classList.remove('talking'); void el.offsetWidth; el.classList.add('talking'); });
+    }, 600);
+  } else {
+    sayEach(l => b.w[l].w);
+    match.lock = true; // gently turn both back over; no "wrong" sound
+    setTimeout(() => {
+      a.up = b.up = false; match.lock = false;
+      stage.querySelectorAll('.mcard').forEach(el => { const c = match.cards[+el.dataset.c]; if (!c.up && !c.done && el.classList.contains('up')) { el.classList.remove('up'); el.classList.add('flip'); setTimeout(() => el.classList.remove('flip'), 400); el.setAttribute('aria-label', 'card'); } });
+    }, 1300);
+  }
+}
+
+/* ---------- 連一連 / Connect: pictures on the left, their written words on the right (mixed up).
+   Drag a line from one to the other, or tap one then the other. ---------- */
+const link = { left: [], right: [], done: new Set(), sel: null, pairs: 3, drag: null };
+try { const p = +localStorage.getItem('lw-link'); if ([3, 4, 5].includes(p)) link.pairs = p; } catch(e) {}
+function newLink(){
+  const pick = [];
+  for (const w of shuffle(topic().words)) {
+    if (pick.length === link.pairs) break;
+    if (!pick.some(p => active().some(l => p[l].w === w[l].w))) pick.push(w);
+  }
+  link.left = pick; link.right = shuffle(pick);
+  if (link.right.every((w, i) => w === link.left[i]) && pick.length > 1) link.right.push(link.right.shift()); // never already lined up
+  link.done = new Set(); link.sel = null;
+  renderLink();
+}
+function renderLink(){
+  const all = link.done.size === link.left.length;
+  setStage(`
+    <div class="match">
+      <div class="row match-bar">
+        <span class="label">Pairs</span>
+        ${[3, 4, 5].map(p => `<button class="chip" data-lpairs="${p}" aria-pressed="${p === link.pairs}">${p}</button>`).join('')}
+        <button class="chip again2" id="link-new">↻ ${label('again2')}</button>
+      </div>
+      <div class="lboard" id="lboard">
+        <svg class="llines" id="llines" aria-hidden="true"></svg>
+        ${link.left.map((w, i) => `
+          <button class="tile lcard L ${link.done.has(w) ? 'matched' : ''}" data-side="L" data-i="${i}" aria-label="${w.en.w}">${picHTML(w)}<span class="knob" aria-hidden="true"></span></button>
+          <button class="tile lcard R ${link.done.has(link.right[i]) ? 'matched' : ''}" data-side="R" data-i="${i}" aria-label="${link.right[i].en.w}"><span class="knob" aria-hidden="true"></span>${wordsHTML(link.right[i])}</button>`).join('')}
+      </div>
+      <div class="cheer" id="cheer" aria-live="polite">${all ? active().map(l => `<span class="t-${l}">${LANGS[l].cheers[0]}</span>`).join('') : ''}</div>
+    </div>`);
+  requestAnimationFrame(drawLinks);
+}
+const lword = el => (el.dataset.side === 'L' ? link.left : link.right)[+el.dataset.i];
+function knobAt(el){
+  const b = $('#lboard').getBoundingClientRect(), k = el.querySelector('.knob').getBoundingClientRect();
+  return [k.left + k.width / 2 - b.left, k.top + k.height / 2 - b.top];
+}
+function lineSVG(a, b, cls, id){ return `<line ${id ? `id="${id}"` : ''} class="${cls}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`; }
+function drawLinks(){ // the green lines of pairs already connected (redrawn after a resize)
+  const svg = $('#llines'); if (!svg) return;
+  svg.innerHTML = [...link.done].map(w => {
+    const L = stage.querySelector(`.lcard.L[data-i="${link.left.indexOf(w)}"]`), R = stage.querySelector(`.lcard.R[data-i="${link.right.indexOf(w)}"]`);
+    return L && R ? lineSVG(knobAt(L), knobAt(R), 'ok') : '';
+  }).join('');
+}
+window.addEventListener('resize', () => { if (state.mode === 'link') drawLinks(); });
+function tryLink(a, b){
+  if (a.dataset.side === b.dataset.side) { selectLink(b); return; }
+  const L = a.dataset.side === 'L' ? a : b, R = L === a ? b : a, w = lword(L);
+  if (w === lword(R)) {
+    link.done.add(w); link.sel = null;
+    L.classList.add('matched'); R.classList.add('matched'); L.classList.remove('sel'); R.classList.remove('sel');
+    drawLinks(); addStar(R); cheerAnim(L);
+    const k = Math.floor(Math.random() * 4);
+    say(active().flatMap(l => [[w[l].w, l], [LANGS[l].cheers[k], l]]));
+    if (link.done.size === link.left.length) setTimeout(() => {
+      $('#cheer').innerHTML = active().map(l => `<span class="t-${l}">${LANGS[l].cheers[0]}</span>`).join('');
+      stage.querySelectorAll('.lcard').forEach(el => { el.classList.remove('talking'); void el.offsetWidth; el.classList.add('talking'); });
+    }, 700);
+  } else { // wiggle, no "wrong" sound
+    link.sel = null;
+    [L, R].forEach(el => { el.classList.remove('sel', 'wrong'); void el.offsetWidth; el.classList.add('wrong'); });
+  }
+}
+function selectLink(el){
+  stage.querySelectorAll('.lcard.sel').forEach(x => x.classList.remove('sel'));
+  link.sel = el; el.classList.add('sel');
+  const w = lword(el); sayEach(l => w[l].w);
+}
+stage.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.lcard'); if (!el || el.classList.contains('matched')) return;
+  link.drag = { el, moved: false, x: e.clientX, y: e.clientY };
+});
+window.addEventListener('pointermove', e => {
+  const d = link.drag; if (!d) return;
+  if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
+  d.moved = true;
+  const svg = $('#llines'); if (!svg) return;
+  const b = $('#lboard').getBoundingClientRect();
+  const old = svg.querySelector('#ltmp'); if (old) old.remove();
+  svg.insertAdjacentHTML('beforeend', lineSVG(knobAt(d.el), [e.clientX - b.left, e.clientY - b.top], 'tmp', 'ltmp'));
+});
+window.addEventListener('pointerup', e => {
+  const d = link.drag; if (!d) return; link.drag = null;
+  const tmp = $('#ltmp'); if (tmp) tmp.remove();
+  if (d.moved) {
+    const t = document.elementFromPoint(e.clientX, e.clientY), o = t && t.closest('.lcard');
+    if (o && o !== d.el && !o.classList.contains('matched')) tryLink(d.el, o);
+  } else if (link.sel && link.sel !== d.el && link.sel.isConnected) tryLink(link.sel, d.el);
+  else if (link.sel === d.el) { d.el.classList.remove('sel'); link.sel = null; }
+  else selectLink(d.el);
+});
+window.addEventListener('pointercancel', () => { link.drag = null; const tmp = $('#ltmp'); if (tmp) tmp.remove(); });
 stage.addEventListener('click', e => {
+  const p = e.target.closest('[data-lpairs]');
+  if (p) { link.pairs = +p.dataset.lpairs; try { localStorage.setItem('lw-link', link.pairs); } catch(err) {} return newLink(); }
+  if (e.target.closest('#link-new')) newLink();
+});
+
+function render(){ state.mode === 'explore' ? renderExplore() : state.mode === 'match' ? newMatch() : state.mode === 'link' ? newLink() : newRound(); }
+/* draw the current screen again without starting a new round (after a language, emoji or motion change) */
+function redraw(){ if (state.mode === 'explore') renderExplore(); else if (state.mode === 'match') { if (match.cards.length) renderMatch(); } else if (state.mode === 'link') { if (link.left.length) renderLink(); } else if (state.target) showRound(false); }
+stage.addEventListener('click', e => {
+  const card = e.target.closest('.mcard'); if (card) return flipCard(card);
+  const pairs = e.target.closest('[data-pairs]');
+  if (pairs) { match.pairs = +pairs.dataset.pairs; try { localStorage.setItem('lw-pairs', match.pairs); } catch(err) {} return newMatch(); }
+  if (e.target.closest('#match-new')) return newMatch();
+  if (e.target.closest('.lcard')) return; // 連一連 handles its own taps and drags
   const tile = e.target.closest('.tile:not(.choice)');
   if (tile){
     const w = topic().words[+tile.dataset.i];
-    tile.classList.remove('talking'); void tile.offsetWidth; tile.classList.add('talking');
+    tile.classList.remove('talking'); void tile.offsetWidth; tile.classList.add('talking'); cheerAnim(tile);
     sayEach(l => w[l].w); return;
   }
   const c = e.target.closest('.choice'); if (c) return onChoice(c);
@@ -1077,10 +1541,14 @@ function setMode(m){
   renderModes();
   $('#m-explore').setAttribute('aria-pressed', m==='explore');
   $('#m-quiz').setAttribute('aria-pressed', m==='quiz');
+  $('#m-match').setAttribute('aria-pressed', m==='match');
+  $('#m-link').setAttribute('aria-pressed', m==='link');
   render();
 }
 $('#m-explore').onclick = () => setMode('explore');
 $('#m-quiz').onclick = () => setMode('quiz');
+$('#m-match').onclick = () => setMode('match');
+$('#m-link').onclick = () => setMode('link');
 document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
   state.n = +b.dataset.n;
   document.querySelectorAll('[data-n]').forEach(x => x.setAttribute('aria-pressed', x===b));
@@ -1124,6 +1592,51 @@ if (fsSupported) {
 } else {
   $('#start-note').textContent = 'Turn your sound on 🔊 · Turn the screen sideways for bigger pictures';
 }
+/* ---------- share with friends ----------
+   Always shares the public website, so friends get the full game even when it is opened from elsewhere. */
+const SHARE_URL = 'https://magistermitto.github.io/Little-Words/';
+const SHARE_TEXT = 'Little Words 小小词语: a free picture-word game for little ones, in 中文, 台語, English, 日本語 and 한국어.';
+(() => {
+  const u = encodeURIComponent(SHARE_URL), t = encodeURIComponent(SHARE_TEXT);
+  $('#sh-wa').href = `https://wa.me/?text=${t}%20${u}`;
+  $('#sh-line').href = `https://social-plugins.line.me/lineit/share?url=${u}`;
+  $('#sh-fb').href = `https://www.facebook.com/sharer/sharer.php?u=${u}`;
+  $('#sh-tg').href = `https://t.me/share/url?url=${u}&text=${t}`;
+  $('#share-url').textContent = SHARE_URL;
+  if (navigator.share) $('#sh-native').hidden = false;
+})();
+$('#share-btn').onclick = () => { $('#share').hidden = false; $('#share-close').focus(); };
+$('#share-close').onclick = () => { $('#share').hidden = true; $('#share-btn').focus(); };
+$('#share').addEventListener('click', e => { if (e.target.id === 'share') $('#share').hidden = true; }); // tap outside the card
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#share').hidden) $('#share').hidden = true; });
+$('#sh-native').onclick = async () => {
+  try { await navigator.share({ title: 'Little Words 小小词语', text: SHARE_TEXT, url: SHARE_URL }); } catch(e) {}
+};
+$('#sh-copy').onclick = async () => {
+  const done = () => { $('#sh-copy').textContent = '✓ Link copied!'; setTimeout(() => { $('#sh-copy').textContent = '🔗 Copy link'; }, 2000); };
+  try { await navigator.clipboard.writeText(SHARE_URL); done(); }
+  catch(e) { // older browsers: select the link so it can be copied by hand
+    const r = document.createRange(); r.selectNodeContents($('#share-url')); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    try { if (document.execCommand('copy')) done(); } catch(err) {}
+  }
+};
+
+/* moving pictures on/off, remembered on this device (on by default) */
+function syncMotion(){
+  $('#motion').setAttribute('aria-pressed', !STILL);
+  $('#motion-label').textContent = STILL ? 'Still' : 'Moving';
+}
+$('#motion').onclick = () => {
+  motionPref = STILL; // tapping flips the current state
+  try { localStorage.setItem('lw-motion', motionPref ? 'on' : 'off'); } catch(e) {}
+  STILL = !motionPref;
+  document.body.classList.toggle('still', STILL);
+  syncMotion();
+  redraw(); // removes or adds the animations
+  if (!STILL) loadAnim(state.topic);
+};
+syncMotion();
+
 /* background music on/off, remembered on this device (on by default) */
 let musicPref = true;
 try { musicPref = localStorage.getItem('lw-music') !== 'off'; } catch(e) {}
@@ -1147,6 +1660,7 @@ $('#play').onclick = () => {
 };
 
 state.langs.forEach(loadClips);
+loadAnim(state.topic);
 $('#stars').innerHTML = `${emo('⭐')} ${state.stars}`;
 renderChrome();
 renderExplore();
