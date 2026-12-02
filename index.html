@@ -405,8 +405,36 @@ body.still .pic .emo, body.still .ex .emo, body.still .art, body.still .art *, b
 .choice.right .words { display: flex; }
 .cheer { min-height: 2.4rem; text-align: center; font-size: 1.6rem; color: var(--leaf); display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
 .next { align-self: center; background: var(--leaf); color: #fff; font-size: 1.3rem; padding: 12px 26px; }
-.parents { font-size: .85rem; color: var(--soft-ink); line-height: 1.5; max-width: 65ch; margin: 0; }
+.parents { font-size: .9rem; color: var(--soft-ink); line-height: 1.55; max-width: none; width: 100%; margin: 0; }
 .parents b { color: var(--ink); }
+.footer-actions { margin-top: 2px; }
+.footer-btn { font-size: .95rem; padding: 6px 14px; background: var(--card); }
+.credits-panel {
+  width: 100%; box-sizing: border-box;
+  background: var(--card); border: 3px solid var(--ink); border-radius: 20px;
+  padding: 12px 16px; box-shadow: 4px 4px 0 var(--ink);
+}
+.help-modal { padding: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
+.help-card {
+  width: 100%; max-width: none; height: 100%; max-height: 100%;
+  border-radius: clamp(16px, 2.5vw, 28px);
+  padding: clamp(14px, 2.5vw, 28px);
+  align-items: stretch; text-align: left; gap: 14px; overflow: hidden;
+}
+.help-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; flex: none; }
+.help-head h2 { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: clamp(1.35rem, 4vw, 2rem); line-height: 1.1; }
+.help-grid {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px; align-content: start; padding: 2px;
+}
+.help-box {
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 18px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;
+}
+.help-box h3 { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; color: var(--ink); }
+.help-box p { margin: 0; font-size: .92rem; line-height: 1.5; color: var(--soft-ink); }
+.help-box b { color: var(--ink); }
 .burst { position: fixed; pointer-events: none; font-size: 2rem; z-index: 20; animation: fly 1s ease-out forwards; }
 
 /* Full screen + start screen */
@@ -527,6 +555,42 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
   </div>
 </div>
 
+<!-- full-space game instructions for grown-ups -->
+<div class="start help-modal" id="help-card" hidden role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="start-card help-card">
+    <div class="help-head">
+      <h2 id="help-title">📖 For grown-ups</h2>
+      <button class="chip share-close" id="help-close">✕ Close</button>
+    </div>
+    <div class="help-grid">
+      <section class="help-box">
+        <h3>🌐 Languages</h3>
+        <p>Turn the sound on and pick one or two languages at the top (picking a third swaps out the first one). Each card is spoken in the languages you pick, in that order.</p>
+      </section>
+      <section class="help-box">
+        <h3>⭐ Stars &amp; Sticker Book</h3>
+        <p>Every 10 ⭐ earned in the games unlocks a moving sticker: tap the ⭐ counter at the top to open the sticker book (with today's stars and a reset button for grown-ups).</p>
+      </section>
+      <section class="help-box">
+        <h3>👆 Learn &amp; Find it</h3>
+        <p>Start in <b>Learn</b> and tap pictures together, or press <b>▶ Read all</b> to hear every card in the topic, then try <b>Find it</b>. In Find it, start with 2 choices for younger players (buttons at the top of the game).</p>
+      </section>
+      <section class="help-box">
+        <h3>🃏 Match &amp; Connect</h3>
+        <p><b>Match</b> is a memory game: all cards are face down, and children turn over two at a time to find the same picture (start with 3 pairs). <b>Connect</b> (連一連) shows pictures on one side and their words on the other: draw a line from each picture to its word, or tap one then the other.</p>
+      </section>
+      <section class="help-box">
+        <h3>🐣 Cartoon &amp; Device Voices</h3>
+        <p><b>Cartoon</b> plays recorded voices for Chinese, English, Japanese and Korean, so they sound the same on every device. <b>Device voice</b> uses your device's own speech; if a language stays silent there, add its voice in your device's speech settings.</p>
+      </section>
+      <section class="help-box">
+        <h3>🗣️ 台語 &amp; 🎵 Music</h3>
+        <p><b>台語</b> plays native-speaker recordings of each word, in a cute baby voice when Cartoon is on; questions are spoken as the word followed by the recorded phrase 佇佗位 (where is it?). A few modern foods with no 台語 dictionary entry (pizza, hamburger, cheese, sandwich, blueberries, avocado) and race car are said in Taiwan Mandarin, as Taiwanese speakers usually do, and so are the ABC letters. Gentle background music plays and goes quiet while words are spoken; tap <b>🎵 Music</b> at the top to turn it off (on iPhone and iPad, music needs the side silent switch off).</p>
+      </section>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <div class="wrap">
@@ -581,10 +645,15 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
     <button class="chip" data-voice="cute" aria-pressed="true"><span data-emo="🐣">🐣</span> Cartoon</button>
     <button class="chip" data-voice="normal" aria-pressed="false"><span data-emo="🙂">🙂</span> Device voice</button>
   </div>
-  <p class="parents"><b>For grown-ups:</b> turn the sound on and pick one or two languages at the top (picking a third swaps out the first one). Each card is spoken in the languages you pick, in that order. Every 10 ⭐ earned in the games unlocks a moving sticker: tap the ⭐ counter at the top to open the sticker book (with today's stars and a reset button for grown-ups). Start in <b>Learn</b> and tap pictures together, or press <b>▶ Read all</b> to hear every card in the topic, then try <b>Find it</b>. <b>Match</b> is a memory game: all cards are face down, and children turn over two at a time to find the same picture (start with 3 pairs). <b>Connect</b> (連一連) shows pictures on one side and their words on the other: draw a line from each picture to its word, or tap one then the other. In Find it, start with 2 choices for younger players (buttons at the top of the game). <b>Cartoon</b> plays recorded voices for Chinese, English, Japanese and Korean, so they sound the same on every device. <b>台語</b> plays native-speaker recordings of each word, in a cute baby voice when Cartoon is on; questions are spoken as the word followed by the recorded phrase 佇佗位 (where is it?). A few modern foods with no 台語 dictionary entry (pizza, hamburger, cheese, sandwich, blueberries, avocado) and race car are said in Taiwan Mandarin, as Taiwanese speakers usually do, and so are the ABC letters. Gentle background music plays and goes quiet while words are spoken; tap <b>🎵 Music</b> at the top to turn it off (on iPhone and iPad, music needs the side silent switch off). <b>Device voice</b> uses your device's own speech; if a language stays silent there, add its voice in your device's speech settings.</p>
-  <p class="parents"><b>Little Words © 2026 Jack (MagisterMitto).</b> Drawings, music and game design: all rights reserved.
-    台語 text and recordings: <a href="https://sutian.moe.edu.tw/" target="_blank" rel="noopener">教育部《臺灣台語常用詞辭典》</a>, used under <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener">CC BY-ND 3.0 TW</a>.
-    Pictures: <a href="https://github.com/googlefonts/noto-emoji" target="_blank" rel="noopener">Google Noto Emoji</a> (Apache 2.0) and <a href="https://googlefonts.github.io/noto-emoji-animation/" target="_blank" rel="noopener">Noto Animated Emoji</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), played with lottie-web (MIT). Voices: Microsoft Edge neural voices.</p>
+  <div class="row footer-actions">
+    <button class="chip footer-btn" id="help-btn" aria-haspopup="dialog" aria-expanded="false">📖 For grown-ups</button>
+    <button class="chip footer-btn" id="credits-btn" aria-expanded="false" aria-controls="credits-panel">© Credits</button>
+  </div>
+  <div class="credits-panel" id="credits-panel" hidden>
+    <p class="parents"><b>Little Words © 2026 Jack (MagisterMitto).</b> Drawings, music and game design: all rights reserved.
+      台語 text and recordings: <a href="https://sutian.moe.edu.tw/" target="_blank" rel="noopener">教育部《臺灣台語常用詞辭典》</a>, used under <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener">CC BY-ND 3.0 TW</a>.
+      Pictures: <a href="https://github.com/googlefonts/noto-emoji" target="_blank" rel="noopener">Google Noto Emoji</a> (Apache 2.0) and <a href="https://googlefonts.github.io/noto-emoji-animation/" target="_blank" rel="noopener">Noto Animated Emoji</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), played with lottie-web (MIT). Voices: Microsoft Edge neural voices.</p>
+  </div>
 </div>
 
 <script>
@@ -1866,6 +1935,27 @@ $('#me-close').onclick = () => { $('#me-card').hidden = true; $('#me-btn').focus
 $('#me-card').addEventListener('click', e => { if (e.target.id === 'me-card') $('#me-card').hidden = true; });
 $('#me-share').onclick = () => { $('#me-card').hidden = true; $('#share').hidden = false; $('#share-close').focus(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#me-card').hidden) $('#me-card').hidden = true; });
+
+/* ---------- grown-up instructions + credits ---------- */
+function closeHelp(){
+  $('#help-card').hidden = true;
+  $('#help-btn').setAttribute('aria-expanded', 'false');
+  $('#help-btn').focus();
+}
+$('#help-btn').onclick = () => {
+  $('#help-card').hidden = false;
+  $('#help-btn').setAttribute('aria-expanded', 'true');
+  $('#help-close').focus();
+};
+$('#help-close').onclick = closeHelp;
+$('#help-card').addEventListener('click', e => { if (e.target.id === 'help-card') closeHelp(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#help-card').hidden) closeHelp(); });
+$('#credits-btn').onclick = () => {
+  const open = $('#credits-panel').hidden;
+  $('#credits-panel').hidden = !open;
+  $('#credits-btn').setAttribute('aria-expanded', String(open));
+  $('#credits-btn').setAttribute('aria-pressed', String(open));
+};
 
 /* moving pictures on/off, remembered on this device (on by default) */
 function syncMotion(){
