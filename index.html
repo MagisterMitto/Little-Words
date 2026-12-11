@@ -116,6 +116,8 @@ a { color: inherit; }
 .opt .dot { width: .8em; height: .8em; border-radius: 50%; background: var(--dot); border: 2px solid currentColor; flex: none; }
 .opt .names { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: center; }
 .pick-note { margin: 0; font-size: .9rem; font-weight: 700; color: var(--ink); }
+.lang-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lang-back { font-size: .95rem; padding: 4px 12px; background: #FFF2C7; }
 .done { align-self: flex-end; background: var(--leaf) !important; color: var(--ink); font-size: 1.15rem; }
 .tile { scroll-margin-top: 170px; }
 .topbar .row { flex-wrap: nowrap; gap: 6px; }
@@ -622,9 +624,19 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
         <span class="pick-arrow" aria-hidden="true">▼</span>
       </button>
       <div class="pick-panel" id="lang-panel" hidden>
-        <div class="opts" id="langs" role="group" aria-label="Languages"></div>
-        <p class="pick-note">Pick 1 or 2. A third one swaps out the first.</p>
-        <button class="chip done" id="lang-done">✓ Done</button>
+        <div id="lang-step1" class="opts" role="group" aria-label="Number of languages">
+          <p class="pick-note">How many languages?</p>
+          <button class="opt" data-lcount="1" aria-pressed="true">1 Language <span class="tick" aria-hidden="true">✓</span></button>
+          <button class="opt" data-lcount="2" aria-pressed="false">2 Languages <span class="tick" aria-hidden="true">✓</span></button>
+        </div>
+        <div id="lang-step2" hidden>
+          <div class="lang-head">
+            <button class="chip lang-back" id="lang-back">← Back</button>
+            <p class="pick-note" id="lang-pick-note">Pick 1 language</p>
+          </div>
+          <div class="opts" id="langs" role="group" aria-label="Languages"></div>
+          <button class="chip done" id="lang-done">✓ Done</button>
+        </div>
       </div>
       <div class="pick-panel" id="topic-panel" hidden>
         <div class="opts" id="topics" role="group" aria-label="Category"></div>
@@ -1181,11 +1193,15 @@ function countHTML(n){
 }
 /* ABC: capital + small letter, with a little picture of a word that starts with it */
 const LETTER_PIC = { A:'🍎', B:'⚽', C:'🐱', D:'🐕', E:'🥚', F:'🐟', G:'🍇', H:'🎩', I:'🍦', J:'🧃', K:'🪁', L:'🦁', M:'🐒',
-  N:'👃', O:'🍊', P:'🐖', Q:'👸', R:'🐇', S:'🌞', T:'🐅', U:'☂️', V:'🎻', W:'🍉', X:'🦊', Y:'🪀', Z:'🦓' };
+  N:'👃', O:'🍊', P:'🐖', Q:'👸', R:'🐇', S:'🌞', T:'🐅', U:'☂️', V:'🎻', W:'🍉', X:'svg:xylo', Y:'🪀', Z:'🦓' };
+const LETTER_WORD = { A:'apple', B:'ball', C:'cat', D:'dog', E:'egg', F:'fish', G:'grapes', H:'hat', I:'ice cream', J:'juice', K:'kite', L:'lion', M:'monkey',
+  N:'nose', O:'orange', P:'pig', Q:'queen', R:'rabbit', S:'sun', T:'tiger', U:'umbrella', V:'violin', W:'watermelon', X:'xylophone', Y:'yo-yo', Z:'zebra' };
 const LETTER_COL = ['#F25F4C', '#FF8C2B', '#3BB273', '#3A86FF', '#8E5BD9', '#E85D9E'];
+const XYLO_SVG = `<svg viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true"><line x1="10" y1="22" x2="54" y2="18" stroke="#24305E" stroke-width="4" stroke-linecap="round"/><line x1="10" y1="42" x2="54" y2="46" stroke="#24305E" stroke-width="4" stroke-linecap="round"/><rect x="8" y="10" width="10" height="44" rx="4" fill="#F25F4C" stroke="#24305E" stroke-width="2.5"/><rect x="21" y="13" width="10" height="38" rx="4" fill="#FFD23F" stroke="#24305E" stroke-width="2.5"/><rect x="34" y="16" width="10" height="32" rx="4" fill="#3BB273" stroke="#24305E" stroke-width="2.5"/><rect x="47" y="19" width="10" height="26" rx="4" fill="#4EA8DE" stroke="#24305E" stroke-width="2.5"/></svg>`;
 /* emoji pictures: data-anim marks where Google's animated version (if any) is played; others get a gentle CSS move */
 const idleMove = () => state.topic === 'go' ? 'drive' : 'bob';
-const picHTML = w => w.letter ? `<div class="letter-pic" aria-hidden="true" style="--lcol:${LETTER_COL[w.letter.charCodeAt(0) % 6]}"><span class="up">${w.letter}</span><span class="lo">${w.letter.toLowerCase()}</span><span class="ex" data-anim="${LETTER_PIC[w.letter]}">${emo(LETTER_PIC[w.letter])}</span></div>`
+const letterEx = p => p === 'svg:xylo' ? `<span class="ex">${XYLO_SVG}</span>` : `<span class="ex" data-anim="${p}">${emo(p)}</span>`;
+const picHTML = w => w.letter ? `<div class="letter-pic" aria-hidden="true" style="--lcol:${LETTER_COL[w.letter.charCodeAt(0) % 6]}"><span class="up">${w.letter}</span><span class="lo">${w.letter.toLowerCase()}</span>${letterEx(LETTER_PIC[w.letter])}</div>`
   : w.pic.startsWith('svg:') ? artHTML(w.pic.slice(4))
   : w.color ? `<div class="blob" style="background:${w.pic}"></div>`
   : w.num ? `<div class="num-pic" aria-hidden="true"><div class="num">${w.num}</div>${countHTML(w.num)}</div>`
@@ -1314,8 +1330,10 @@ function cheerAnim(card){
   const a = card && card.querySelector('.lot') && card.querySelector('.lot')._anim; if (!a) return;
   a.setSpeed(1.8); a.goToAndPlay(0, true); setTimeout(() => a.setSpeed(1), 1600);
 }
-const wordsHTML = w => `<div class="words ${active().length===1?'solo':''}">${active().filter((l, i, a) => a.findIndex(m => w[m].w === w[l].w) === i).map(l =>
-  `<div class="wd"><span class="w t-${l}" style="--lc:${LANGS[l].color}">${w[l].w}</span>${w[l].r ? `<span class="r">${w[l].r}</span>` : ''}</div>`).join('')}</div>`;
+const wordsHTML = w => `<div class="words ${active().length===1?'solo':''}">${active().filter((l, i, a) => a.findIndex(m => w[m].w === w[l].w) === i).map(l => {
+  const sub = w.letter && LETTER_WORD[w.letter] ? LETTER_WORD[w.letter] : w[l].r;
+  return `<div class="wd"><span class="w t-${l}" style="--lc:${LANGS[l].color}">${w[l].w}</span>${sub ? `<span class="r">${sub}</span>` : ''}</div>`;
+}).join('')}</div>`;
 const label = key => active().map(l => `<span class="t-${l}">${LANGS[l].ui[key]}</span>`).join(' ');
 
 /* ---------- speech ---------- */
@@ -1346,15 +1364,21 @@ const VOICE_STYLE = { cute:{pitch:1.6, rate:0.85}, normal:{pitch:1.1, rate:0.8} 
    tw from the Ministry of Education Taiwanese Hokkien dictionary. A clip may be a list played in order. */
 const CLIPS = {};
 const LOADED = new Set();
+const PACK_PROMISES = {};
 const HAS_CLIPS = ['zh','tw','en','ja','ko'];
 function loadPack(l, pack){ // one file per language per topic, plus a "common" file, so phones only download what is used
   const key = `${l}-${pack}`;
-  if (!HAS_CLIPS.includes(l) || LOADED.has(key)) return;
+  if (!HAS_CLIPS.includes(l)) return Promise.resolve();
+  if (LOADED.has(key) && PACK_PROMISES[key]) return PACK_PROMISES[key];
   LOADED.add(key);
   CLIPS[l] = CLIPS[l] || {};
-  fetch(`little-words-audio/clips-${key}.json`).then(r => r.ok ? r.json() : {}).then(d => { Object.assign(CLIPS[l], d); }).catch(() => LOADED.delete(key));
+  PACK_PROMISES[key] = fetch(`little-words-audio/clips-${key}.json`)
+    .then(r => r.ok ? r.json() : {})
+    .then(d => { Object.assign(CLIPS[l], d); })
+    .catch(() => { LOADED.delete(key); delete PACK_PROMISES[key]; });
+  return PACK_PROMISES[key];
 }
-function loadClips(l){ loadPack(l, 'common'); loadPack(l, state.topic); }
+function loadClips(l){ return Promise.all([loadPack(l, 'common'), loadPack(l, state.topic)]); }
 const loadTopicClips = () => { active().forEach(loadClips); loadAnim(state.topic); };
 /* ---------- background music: an original, gentle music-box tune played live with Web Audio (no music files) ----------
    It plays softly, dips while a word is being spoken, and pauses when the page is hidden. */
@@ -1412,26 +1436,81 @@ document.addEventListener('visibilitychange', () => MUSIC.pause(document.hidden)
 document.addEventListener('pointerdown', () => MUSIC.wake(), { passive: true });
 document.addEventListener('keydown', () => MUSIC.wake());
 
-const player = new Audio();
+let currentAudio = null;
 let sayToken = 0;
+let clipCtx = null, clipNodes = [];
 function stopAll(){
   MUSIC.duck(false);
   sayToken++;
-  try { player.pause(); } catch(e) {}
+  try { if (currentAudio) currentAudio.pause(); } catch(e) {}
+  clipNodes.forEach(n => { try { n.stop(); } catch(e) {} }); clipNodes = [];
   try { speechSynthesis.cancel(); } catch(e) {}
 }
 /* 台語 "baby voice" (Cartoon mode). The dictionary files stay unchanged (CC BY-ND);
-   the cute sound comes from playing them a little faster with the pitch allowed to rise. */
-const TW_BABY_RATE = 1.28;
+   the cute sound comes from playing them slightly faster with the pitch allowed to rise. */
+const TW_BABY_RATE = 1.14;
+function trimBounds(buf){
+  const ch = buf.getChannelData(0), sr = buf.sampleRate, pad = Math.floor(sr * 0.008);
+  let s = 0, e = ch.length - 1;
+  while (s < e && Math.abs(ch[s]) < 0.018) s++;
+  while (e > s && Math.abs(ch[e]) < 0.018) e--;
+  s = Math.max(0, s - pad); e = Math.min(ch.length, e + pad);
+  return { offset: s / sr, dur: Math.max(0.05, (e - s) / sr) };
+}
+async function playJoined(list, tok, rate = 1, gap = 220){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) throw 0;
+    if (!clipCtx) clipCtx = new AC();
+    if (clipCtx.state !== 'running') await clipCtx.resume();
+    const bufs = await Promise.all(list.map(async src => {
+      const ab = await (await fetch(src)).arrayBuffer();
+      return clipCtx.decodeAudioData(ab);
+    }));
+    if (tok !== sayToken) return;
+    const overlap = 0.028;
+    let t = clipCtx.currentTime + 0.02;
+    const startT = t;
+    bufs.forEach((buf, i) => {
+      const { offset, dur } = trimBounds(buf);
+      const src = clipCtx.createBufferSource();
+      src.buffer = buf; src.playbackRate.value = rate;
+      const g = clipCtx.createGain();
+      const playDur = dur / rate;
+      g.gain.setValueAtTime(i ? 0.001 : 1, t);
+      if (i) g.gain.linearRampToValueAtTime(1, t + overlap);
+      if (i < bufs.length - 1) {
+        g.gain.setValueAtTime(1, t + Math.max(overlap, playDur - overlap));
+        g.gain.linearRampToValueAtTime(0.001, t + playDur);
+      }
+      src.connect(g); g.connect(clipCtx.destination);
+      src.start(t, offset, dur);
+      clipNodes.push(src);
+      t += Math.max(0.04, playDur - (i < bufs.length - 1 ? overlap : 0));
+    });
+    const totalMs = Math.max(0, (t - startT) * 1000) + gap;
+    await new Promise(res => {
+      const end = setTimeout(res, totalMs);
+      const chk = setInterval(() => { if (tok !== sayToken) { clearTimeout(end); clearInterval(chk); res(); } }, 50);
+      setTimeout(() => clearInterval(chk), totalMs + 60);
+    });
+  } catch (e) {
+    for (let i = 0; i < list.length; i++) await playClip(list[i], tok, rate, i < list.length - 1 ? 0 : gap);
+  }
+}
 function playClip(src, tok, rate = 1, gap = 220){
   return new Promise(res => {
     if (tok !== sayToken) return res();
-    player.onended = () => setTimeout(res, gap); // a breath between words; none inside one word made of two recordings
-    player.onerror = () => res();
-    player.src = src;
-    player.preservesPitch = player.mozPreservesPitch = player.webkitPreservesPitch = rate === 1;
-    player.defaultPlaybackRate = player.playbackRate = rate;
-    const p = player.play();
+    const a = new Audio(src);
+    currentAudio = a;
+    a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = rate === 1;
+    a.defaultPlaybackRate = a.playbackRate = rate;
+    a.onloadedmetadata = () => {
+      a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = rate === 1;
+      a.defaultPlaybackRate = a.playbackRate = rate;
+    };
+    a.onended = () => setTimeout(res, gap); // a breath between words; none inside one word made of two recordings
+    a.onerror = () => res();
+    const p = a.play();
     if (p && p.catch) p.catch(() => res());
   });
 }
@@ -1455,16 +1534,25 @@ async function say(parts){ // [[text, langId, gapAfter?], ...] spoken one after 
   MUSIC.duck(true);
   for (const [text, l, gap = 220] of parts){
     if (tok !== sayToken) return;
+    await Promise.all([loadPack(l, 'common'), loadPack(l, state.topic)]);
+    if (tok !== sayToken) return;
     const useClip = state.voice === 'cute' || l === 'tw';
     const clip = useClip && CLIPS[l] && CLIPS[l][text];
     const rate = l === 'tw' && state.voice === 'cute' ? TW_BABY_RATE : 1;
-    if (clip) { const list = [].concat(clip); for (let i = 0; i < list.length; i++) await playClip(list[i], tok, rate, i < list.length - 1 ? 0 : gap); }
+    if (clip) {
+      const list = [].concat(clip);
+      if (list.length > 1) await playJoined(list, tok, rate, gap);
+      else await playClip(list[0], tok, rate, gap);
+    }
     else await speakTTS(text, l, tok);
   }
   if (tok === sayToken) MUSIC.duck(false);
   return tok === sayToken;
 }
 const sayEach = fn => say(active().map(l => [fn(l), l]));
+const sayWord = w => w.letter && LETTER_WORD[w.letter]
+  ? say([[w.letter, 'en'], [LETTER_WORD[w.letter], 'en']])
+  : say(active().map(l => [w[l].w, l]));
 /* questions: 台語 has recordings of words, not sentences, so it says the word, then the recorded 佇佗位 straight after */
 const askParts = (w, l) => LANGS[l].wordOnly ? [[w[l].w, l, 0], [LANGS[l].ask, l]] : [[question(w, l), l]];
 
@@ -1495,7 +1583,7 @@ async function autoRead(){
     const w = topic().words[+tile.dataset.i];
     tile.scrollIntoView({ block:'nearest', behavior:'smooth' });
     tile.classList.remove('talking'); void tile.offsetWidth; tile.classList.add('talking'); cheerAnim(tile);
-    const done = await say(active().map(l => [w[l].w, l]));
+    const done = await sayWord(w);
     if (!done) break;
     await new Promise(r => setTimeout(r, 450));
   }
@@ -1511,24 +1599,65 @@ function renderTopics(){
 function renderChrome(){ renderLangs(); renderModes(); renderTopics(); }
 
 /* open one picker at a time */
+let langCount = state.langs.length > 1 ? 2 : 1;
+function showLangStep(step){
+  $('#lang-step1').hidden = step !== 1;
+  $('#lang-step2').hidden = step !== 2;
+  $('#lang-step2').style.display = step === 2 ? 'flex' : '';
+  $('#lang-step2').style.flexDirection = 'column';
+  $('#lang-step2').style.gap = '8px';
+  document.querySelectorAll('[data-lcount]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lcount === langCount));
+  $('#lang-pick-note').textContent = langCount === 1 ? 'Pick 1 language' : 'Pick 2 languages';
+  $('#lang-done').hidden = langCount === 1;
+}
 function openPicker(which, open){
   ['lang', 'topic'].forEach(p => {
     const on = p === which ? (open === undefined ? $(`#${p}-panel`).hidden : open) : false;
     $(`#${p}-panel`).hidden = !on;
     $(`#${p}-btn`).setAttribute('aria-expanded', on);
   });
+  if (which === 'lang' && !$('#lang-panel').hidden) {
+    langCount = state.langs.length > 1 ? 2 : 1;
+    showLangStep(1);
+  }
 }
-$('#lang-btn').onclick = () => openPicker('lang');
+$('#lang-btn').onclick = () => {
+  if (state.topic === 'abc') { toast('ABC is English only!'); return; }
+  openPicker('lang');
+};
 $('#topic-btn').onclick = () => openPicker('topic');
 $('#lang-done').onclick = () => openPicker('lang', false);
+$('#lang-back').onclick = () => showLangStep(1);
+$('#lang-step1').addEventListener('click', e => {
+  const b = e.target.closest('[data-lcount]'); if (!b) return;
+  langCount = +b.dataset.lcount;
+  if (langCount === 1 && state.langs.length > 1) {
+    state.langs = [state.langs[0]];
+    try { localStorage.setItem('lw-langs', JSON.stringify(state.langs)); } catch(err) {}
+    stopAuto(); renderChrome(); redraw();
+  }
+  showLangStep(2);
+});
 // tapping anywhere outside the pickers closes an open list
 document.addEventListener('click', e => { if (!e.composedPath().some(n => n.classList && n.classList.contains('pickers'))) openPicker(null); });
 
 $('#langs').addEventListener('click', e => {
   const b = e.target.closest('[data-lang]'); if (!b) return;
+  if (state.topic === 'abc') { state.langs = ['en']; toast('ABC is English only!'); renderChrome(); return; }
   const l = b.dataset.lang;
+  if (langCount === 1) {
+    state.langs = [l];
+    stopAuto();
+    try { localStorage.setItem('lw-langs', JSON.stringify(state.langs)); } catch(e) {}
+    renderChrome(); redraw(); openPicker('lang', false);
+    loadClips(l).then(() => say([[LANGS[l].wordOnly && !(CLIPS[l] && CLIPS[l][LANGS[l].name]) ? LANGS[l].cheers[0] : LANGS[l].name, l]]));
+    return;
+  }
   if (state.langs.includes(l)) { if (state.langs.length === 1) return; state.langs = state.langs.filter(x => x !== l); }
-  else { state.langs = [...state.langs, l].slice(-MAX_LANGS); loadClips(l); say([[LANGS[l].wordOnly ? LANGS[l].cheers[0] : LANGS[l].name, l]]); }
+  else {
+    state.langs = [...state.langs, l].slice(-MAX_LANGS);
+    loadClips(l).then(() => say([[LANGS[l].wordOnly && !(CLIPS[l] && CLIPS[l][LANGS[l].name]) ? LANGS[l].cheers[0] : LANGS[l].name, l]]));
+  }
   stopAuto();
   try { localStorage.setItem('lw-langs', JSON.stringify(state.langs)); } catch(e) {}
   renderChrome();
@@ -1536,7 +1665,9 @@ $('#langs').addEventListener('click', e => {
 });
 $('#topics').addEventListener('click', e => {
   const b = e.target.closest('[data-topic]'); if (!b) return;
-  state.topic = b.dataset.topic; loadTopicClips(); renderTopics(); render(); openPicker('topic', false);
+  state.topic = b.dataset.topic;
+  if (state.topic === 'abc') { state.langs = ['en']; try { localStorage.setItem('lw-langs', JSON.stringify(state.langs)); } catch(e) {} }
+  loadTopicClips(); renderChrome(); render(); openPicker('topic', false);
   if (state.mode === 'explore') { const t = topic(); sayEach(l => t.name[l]); }
 });
 
@@ -1685,7 +1816,7 @@ function flipCard(btn){
   c.up = true; match.open.push(c);
   btn.classList.add('up', 'flip'); btn.setAttribute('aria-label', c.w.en.w);
   setTimeout(() => btn.classList.remove('flip'), 400);
-  if (match.open.length < 2) { sayEach(l => c.w[l].w); return; }
+  if (match.open.length < 2) { sayWord(c.w); return; }
   const [a, b] = match.open; match.open = [];
   if (a.w === b.w) {
     a.done = b.done = true; match.found++;
@@ -1698,7 +1829,7 @@ function flipCard(btn){
       stage.querySelectorAll('.mcard').forEach(el => { el.classList.remove('talking'); void el.offsetWidth; el.classList.add('talking'); });
     }, 600);
   } else {
-    sayEach(l => b.w[l].w);
+    sayWord(b.w);
     match.lock = true; // gently turn both back over; no "wrong" sound
     setTimeout(() => {
       a.up = b.up = false; match.lock = false;
@@ -1776,7 +1907,7 @@ function tryLink(a, b){
 function selectLink(el){
   stage.querySelectorAll('.lcard.sel').forEach(x => x.classList.remove('sel'));
   link.sel = el; el.classList.add('sel');
-  const w = lword(el); sayEach(l => w[l].w);
+  const w = lword(el); sayWord(w);
 }
 stage.addEventListener('pointerdown', e => {
   const el = e.target.closest('.lcard'); if (!el || el.classList.contains('matched') || link.drag) return;
@@ -1822,7 +1953,7 @@ function handleStageTap(target){
   if (tile){
     const w = topic().words[+tile.dataset.i];
     tile.classList.remove('talking'); void tile.offsetWidth; tile.classList.add('talking'); cheerAnim(tile);
-    sayEach(l => w[l].w); return;
+    sayWord(w); return;
   }
   const c = target.closest('.choice'); if (c) return onChoice(c);
   if (target.closest('#again')) return askAloud();
