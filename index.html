@@ -40,6 +40,7 @@ body {
   font-family: var(--f-body);
   -webkit-tap-highlight-color: transparent;
   user-select: none;
+  touch-action: manipulation;
 }
 .wrap {
   max-width: 960px; margin: 0 auto;
@@ -180,7 +181,7 @@ a { color: inherit; }
 .choice .cnt { font-size: clamp(1.25rem, min(4.6vw, 5vh), 2rem); }
 .words { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; }
 .wd { display: flex; flex-direction: column; align-items: center; line-height: 1.15; max-width: 100%; }
-.wd .w { font-size: clamp(1.15rem, 3.8vw, 1.45rem); color: var(--lc); overflow-wrap: anywhere; text-align: center; }
+.wd .w { font-size: clamp(.95rem, 3.4vw, 1.35rem); color: var(--lc); overflow-wrap: normal; word-break: normal; text-align: center; }
 .wd .r { font-size: .78rem; color: var(--soft-ink); font-weight: 500; font-family: var(--f-display); }
 .solo .wd .w { font-size: clamp(1.6rem, 5vw, 2rem); }
 .tile.talking { animation: bounce .6s ease; border-color: var(--tomato); }
@@ -292,7 +293,8 @@ button.stars { cursor: pointer; color: var(--ink); background: #FFF2C7; }
 .lcard { position: relative; min-height: clamp(96px, 20vw, 150px); padding: 8px; touch-action: none; }
 .lcard .pic { font-size: clamp(3rem, 10vw, 5rem); }
 .lcard .art { width: clamp(72px, 18vw, 130px); height: auto; }
-.lcard .wd .w { font-size: clamp(1.4rem, 4.6vw, 2.1rem); }
+.mcard .wd .w { font-size: clamp(.75rem, 2.8vw, 1.15rem); }
+.lcard .wd .w { font-size: clamp(.95rem, 4vw, 1.9rem); }
 .lcard .blob { width: clamp(3.4rem, 11vw, 5.4rem); }
 .lcard .num-pic .cnt, .lcard .num-pic .frames { display: none; }
 .lcard .knob { position: absolute; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: #FF8C2B; border: 3px solid var(--ink); z-index: 3; }
@@ -694,7 +696,7 @@ const TOPICS = [
     ['🐇','rabbit','兔子','tùzi','うさぎ','usagi','토끼','tokki','兔仔','thòo-á'],
     ['🐘','elephant','大象','dàxiàng','ぞう','zō','코끼리','kokkiri','象','tshiūnn'],
     ['🐒','monkey','猴子','hóuzi','さる','saru','원숭이','wonsungi','猴','kâu'],
-    ['🐼','panda','猫熊','māoxióng','パンダ','panda','판다','panda','貓熊','niau-hîm'],
+    ['🐼','panda','熊猫','xióngmāo','パンダ','panda','판다','panda','熊貓','hîm-niau'],
     ['🦁','lion','狮子','shīzi','ライオン','raion','사자','saja','獅','sai'],
     ['🐅','tiger','老虎','lǎohǔ','とら','tora','호랑이','horangi','虎','hóo'],
     ['🐻','bear','熊','xióng','くま','kuma','곰','gom','熊','hîm'],
@@ -784,7 +786,6 @@ const TOPICS = [
     ['🚁','helicopter','直升机','zhíshēngjī','ヘリコプター','herikoputā','헬리콥터','hellikopteo','直升機','ti̍t-sing-ki'],
     ['🚢','ship','轮船','lúnchuán','ふね','fune','배','bae','船','tsûn'],
     ['🚜','tractor','拖拉机','tuōlājī','トラクター','torakutā','트랙터','teuraekteo','鐵牛仔','thih-gû-á'],
-    ['🚇','subway','地铁','dìtiě','ちかてつ','chikatetsu','지하철','jihacheol','捷運','tsia̍t-ūn'],
     ['🚄','bullet train','高铁','gāotiě','しんかんせん','shinkansen','고속열차','gosogyeolcha','高鐵','ko-thih'],
     ['🏎️','race car','赛车','sàichē','レーシングカー','rēshingukā','경주차','gyeongjucha','賽車','sài-tshia'],
     ['🚠','cable car','缆车','lǎnchē','ロープウェイ','rōpuwei','케이블카','keibeulka','流籠','liû-lâng']]},
@@ -863,7 +864,6 @@ const TOPICS = [
     ['svg:b-hair','hair','头发','tóufa','かみ','kami','머리카락','meorikarak','頭毛','thâu-mn̂g'],
     ['svg:b-face','face','脸','liǎn','かお','kao','얼굴','eolgul','面','bīn'],
     ['svg:b-head','head','头','tóu','あたま','atama','머리','meori','頭','thâu'],
-    ['svg:b-heart','heart','心脏','xīnzàng','しんぞう','shinzō','심장','simjang','心肝','sim-kuann'],
     ['svg:b-toes','toes','脚趾','jiǎozhǐ','あしのゆび','ashi no yubi','발가락','balgarak','跤指頭仔','kha-tsíng-thâu-á'],
     ['svg:b-nails','nails','指甲','zhǐjia','つめ','tsume','손톱','sontop','指甲','tsíng-kah'],
     ['svg:b-lips','lips','嘴唇','zuǐchún','くちびる','kuchibiru','입술','ipsul','喙脣','tshuì-tûn']]},
@@ -880,8 +880,7 @@ const TOPICS = [
     ['svg:p-grandma2','grandma (mom\'s mom)','外婆','wàipó','おばあちゃん','obāchan','외할머니','oehalmeoni','外媽','guā-má'],
     ['svg:p-baby','baby','宝宝','bǎobao','あかちゃん','akachan','아기','agi','紅嬰仔','âng-enn-á'],
     ['svg:p-uncle','uncle','叔叔','shūshu','おじさん','ojisan','삼촌','samchon','阿叔','a-tsik'],
-    ['svg:p-aunt','aunt','阿姨','āyí','おばさん','obasan','이모','imo','阿姨','a-î'],
-    ['svg:g-family','family','一家人','yì jiā rén','かぞく','kazoku','가족','gajok','一家伙仔','tsi̍t-ke-hué-á']]},
+    ['svg:p-aunt','aunt','阿姨','āyí','おばさん','obasan','이모','imo','阿姨','a-î']]},
   { id:'jobs', icon:'🧑‍🚒', name:{en:'Jobs',zh:'职业',ja:'おしごと',ko:'직업',tw:'頭路'}, rows:[
     ['svg:p-teacher','teacher','老师','lǎoshī','せんせい','sensei','선생님','seonsaengnim','老師','lāu-su'],
     ['svg:p-doctor','doctor','医生','yīshēng','おいしゃさん','oishasan','의사','uisa','醫生','i-sing'],
@@ -901,7 +900,7 @@ const TOPICS = [
     ['svg:p-fisher','fisherman','渔夫','yúfū','りょうしさん','ryōshi-san','어부','eobu','討海人','thó-hái-lâng'],
     ['svg:p-dentist','dentist','牙医','yáyī','はいしゃさん','haisha-san','치과 의사','chigwa uisa','齒科醫生','khí-kho-i-sing'],
     ['svg:p-baker','baker','面包师傅','miànbāo shīfu','パンやさん','pan-ya-san','제빵사','jeppangsa','做麭師傅','tsò-pháng-sai-hū']]},
-  { id:'outside', icon:'🌈', name:{en:'Outside',zh:'大自然',ja:'しぜん',ko:'자연',tw:'大自然'}, rows:[
+  { id:'outside', icon:'🌈', name:{en:'Nature',zh:'大自然',ja:'しぜん',ko:'자연',tw:'大自然'}, rows:[
     ['🌞','sun','太阳','tàiyáng','たいよう','taiyō','해','hae','日頭','ji̍t-thâu'],
     ['🌛','moon','月亮','yuèliang','つき','tsuki','달','dal','月娘','gue̍h-niû'],
     ['⭐','star','星星','xīngxing','ほし','hoshi','별','byeol','星','tshenn'],
@@ -1376,6 +1375,8 @@ const MUSIC = (() => {
     o.connect(g); g.connect(master); o.start(t); o.stop(t + len + 0.05);
   }
   function tick(){
+    if (!ctx || ctx.state !== 'running') return;
+    if (next < ctx.currentTime - 0.5) next = ctx.currentTime + 0.05;
     while (next < ctx.currentTime + 0.25){
       const m = MEL[step], bar = Math.floor(step / 8);
       if (m) { tone(hz(m), next, 1.1, 0.5, 'sine'); tone(hz(m) * 2, next, 0.35, 0.12, 'sine'); } // music-box bell
@@ -1384,23 +1385,32 @@ const MUSIC = (() => {
       next += EIGHTH; step = (step + 1) % MEL.length;
     }
   }
-  function level(){ if (master) master.gain.setTargetAtTime(on ? (ducked ? DUCKED : BASE) : 0.0001, ctx.currentTime, 0.12); }
+  function level(){ if (master && ctx) master.gain.setTargetAtTime(on ? (ducked ? DUCKED : BASE) : 0.0001, ctx.currentTime, 0.12); }
+  function wake(){
+    if (on && ctx && ctx.state !== 'running') {
+      ctx.resume().then(() => { if (on) { next = Math.max(next, ctx.currentTime + 0.05); level(); } }).catch(() => {});
+    }
+  }
   return {
     get on(){ return on; },
     start(){
       try {
         if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.0001; master.connect(ctx.destination); }
-        if (ctx.state === 'suspended') ctx.resume();
-        on = true; level();
+        on = true;
+        if (ctx.state !== 'running') ctx.resume().then(() => { if (on) { next = Math.max(next, ctx.currentTime + 0.05); level(); } }).catch(() => {});
+        level();
         if (!timer) { next = ctx.currentTime + 0.1; timer = setInterval(tick, 60); }
       } catch(e) {}
     },
     stop(){ on = false; level(); clearInterval(timer); timer = null; },
     duck(d){ ducked = d; level(); },
-    pause(p){ try { if (ctx) p ? ctx.suspend() : (on && ctx.resume()); } catch(e) {} },
+    pause(p){ try { if (ctx) p ? ctx.suspend() : wake(); } catch(e) {} },
+    wake,
   };
 })();
 document.addEventListener('visibilitychange', () => MUSIC.pause(document.hidden));
+document.addEventListener('pointerdown', () => MUSIC.wake(), { passive: true });
+document.addEventListener('keydown', () => MUSIC.wake());
 
 const player = new Audio();
 let sayToken = 0;
@@ -1769,11 +1779,11 @@ function selectLink(el){
   const w = lword(el); sayEach(l => w[l].w);
 }
 stage.addEventListener('pointerdown', e => {
-  const el = e.target.closest('.lcard'); if (!el || el.classList.contains('matched')) return;
-  link.drag = { el, moved: false, x: e.clientX, y: e.clientY };
+  const el = e.target.closest('.lcard'); if (!el || el.classList.contains('matched') || link.drag) return;
+  link.drag = { id: e.pointerId, el, moved: false, x: e.clientX, y: e.clientY };
 });
 window.addEventListener('pointermove', e => {
-  const d = link.drag; if (!d) return;
+  const d = link.drag; if (!d || e.pointerId !== d.id) return;
   if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
   d.moved = true;
   const svg = $('#llines'); if (!svg) return;
@@ -1782,7 +1792,7 @@ window.addEventListener('pointermove', e => {
   svg.insertAdjacentHTML('beforeend', lineSVG(knobAt(d.el), [e.clientX - b.left, e.clientY - b.top], 'tmp', 'ltmp'));
 });
 window.addEventListener('pointerup', e => {
-  const d = link.drag; if (!d) return; link.drag = null;
+  const d = link.drag; if (!d || e.pointerId !== d.id) return; link.drag = null;
   const tmp = $('#ltmp'); if (tmp) tmp.remove();
   if (d.moved) {
     const t = document.elementFromPoint(e.clientX, e.clientY), o = t && t.closest('.lcard');
@@ -1791,31 +1801,55 @@ window.addEventListener('pointerup', e => {
   else if (link.sel === d.el) { d.el.classList.remove('sel'); link.sel = null; }
   else selectLink(d.el);
 });
-window.addEventListener('pointercancel', () => { link.drag = null; const tmp = $('#ltmp'); if (tmp) tmp.remove(); });
-stage.addEventListener('click', e => {
-  const p = e.target.closest('[data-lpairs]');
-  if (p) { link.pairs = +p.dataset.lpairs; try { localStorage.setItem('lw-link', link.pairs); } catch(err) {} return newLink(); }
-  if (e.target.closest('#link-new')) newLink();
+window.addEventListener('pointercancel', e => {
+  if (!link.drag || e.pointerId !== link.drag.id) return;
+  link.drag = null; const tmp = $('#ltmp'); if (tmp) tmp.remove();
 });
 
 function render(){ state.mode === 'explore' ? renderExplore() : state.mode === 'match' ? newMatch() : state.mode === 'link' ? newLink() : newRound(); }
 /* draw the current screen again without starting a new round (after a language, emoji or motion change) */
 function redraw(){ if (state.mode === 'explore') renderExplore(); else if (state.mode === 'match') { if (match.cards.length) renderMatch(); } else if (state.mode === 'link') { if (link.left.length) renderLink(); } else if (state.target) showRound(false); }
-stage.addEventListener('click', e => {
-  const card = e.target.closest('.mcard'); if (card) return flipCard(card);
-  const pairs = e.target.closest('[data-pairs]');
+function handleStageTap(target){
+  const p = target.closest('[data-lpairs]');
+  if (p) { link.pairs = +p.dataset.lpairs; try { localStorage.setItem('lw-link', link.pairs); } catch(err) {} return newLink(); }
+  if (target.closest('#link-new')) return newLink();
+  const card = target.closest('.mcard'); if (card) return flipCard(card);
+  const pairs = target.closest('[data-pairs]');
   if (pairs) { match.pairs = +pairs.dataset.pairs; try { localStorage.setItem('lw-pairs', match.pairs); } catch(err) {} return newMatch(); }
-  if (e.target.closest('#match-new')) return newMatch();
-  if (e.target.closest('.lcard')) return; // 連一連 handles its own taps and drags
-  const tile = e.target.closest('.tile:not(.choice)');
+  if (target.closest('#match-new')) return newMatch();
+  if (target.closest('.lcard')) return; // 連一連 handles its own taps and drags
+  const tile = target.closest('.tile:not(.choice)');
   if (tile){
     const w = topic().words[+tile.dataset.i];
     tile.classList.remove('talking'); void tile.offsetWidth; tile.classList.add('talking'); cheerAnim(tile);
     sayEach(l => w[l].w); return;
   }
-  const c = e.target.closest('.choice'); if (c) return onChoice(c);
-  if (e.target.closest('#again')) return askAloud();
-  if (e.target.closest('#next')) return newRound();
+  const c = target.closest('.choice'); if (c) return onChoice(c);
+  if (target.closest('#again')) return askAloud();
+  if (target.closest('#next')) return newRound();
+}
+/* Multi-touch support: on iPad/phone, resting one hand on the background suppresses synthetic click events,
+   so handle touch/pen taps via pointerId while keeping keyboard/mouse clicks working normally. */
+const activeTaps = new Map();
+let lastTouchTap = 0;
+stage.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+  const btn = e.target.closest('button');
+  if (!btn || btn.classList.contains('lcard')) return;
+  activeTaps.set(e.pointerId, { el: btn, x: e.clientX, y: e.clientY });
+});
+window.addEventListener('pointerup', e => {
+  const t = activeTaps.get(e.pointerId); if (!t) return;
+  activeTaps.delete(e.pointerId);
+  if (t.el.isConnected && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 16) {
+    lastTouchTap = Date.now();
+    handleStageTap(t.el);
+  }
+});
+window.addEventListener('pointercancel', e => { activeTaps.delete(e.pointerId); });
+stage.addEventListener('click', e => {
+  if (Date.now() - lastTouchTap < 450 && e.detail > 0) return;
+  handleStageTap(e.target);
 });
 function setMode(m){
   state.mode = m;
