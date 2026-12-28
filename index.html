@@ -261,15 +261,26 @@ button.stars { cursor: pointer; color: var(--ink); background: #FFF2C7; }
 
 /* ---- match game ---- */
 .match { display: flex; flex-direction: column; gap: 14px; }
+.match-bar { flex-wrap: wrap; gap: 6px; }
 .match-bar .again2 { margin-left: auto; background: var(--leaf); color: var(--ink); }
+.mp-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mp-pill {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 14px; border-radius: 16px; border: 3px solid var(--ink);
+  background: #fff; font-weight: 800; font-size: clamp(.95rem, 2.8vw, 1.15rem);
+  opacity: .62; transition: transform .15s, opacity .15s, box-shadow .15s;
+}
+.mp-pill.active { opacity: 1; transform: translateY(-2px); box-shadow: 0 5px 0 var(--ink); }
+.mp-pill.p1.active { background: #E3F3FF; border-color: #2E90D9; box-shadow: 0 5px 0 #2E90D9; }
+.mp-pill.p2.active { background: #FFE9D6; border-color: #FF8C2B; box-shadow: 0 5px 0 #FF8C2B; }
+.mp-pill .mp-sc { font-size: 1.25em; }
 .mgrid { display: grid; gap: 14px; grid-template-columns: repeat(4, minmax(0,1fr)); }
 .mgrid.p3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
 @media (max-width: 640px) { .mgrid.p6 { grid-template-columns: repeat(3, minmax(0,1fr)); } .mgrid { gap: 10px; } }
 .mcard { min-height: clamp(130px, 24vw, 210px); padding: 10px 6px; }
 /* Match board is "locked": all cards fit on screen under the top bar, and swiping on it does not scroll the page */
 .mgrid { touch-action: none; overscroll-behavior: contain; }
-.match-bar { flex-wrap: nowrap; }
-@media (max-width: 600px) { .match-bar .again2 span + span { display: none; } .match-bar .chip { padding: 4px 11px; } }
+@media (max-width: 600px) { .match-bar .again2 span + span { display: none; } .match-bar .chip { padding: 4px 10px; font-size: .92rem; } .mp-pill { padding: 6px 10px; } }
 .mgrid.fit .mcard { min-height: 0; height: var(--mh); padding: 4px; overflow: hidden; }
 .mgrid.fit .mcard .pic { font-size: calc(var(--mh) * .34); }
 .mgrid.fit .mcard .art { width: calc(var(--mh) * .5); }
@@ -292,6 +303,8 @@ button.stars { cursor: pointer; color: var(--ink); background: #FFF2C7; }
 .mcard.up .m-front { visibility: visible; }
 .mcard.flip { animation: m-flip .4s ease; }
 .mcard.matched { border-color: var(--leaf); box-shadow: 5px 5px 0 var(--leaf); background: #EAF8EF; }
+.mcard.matched.p1 { border-color: #2E90D9; box-shadow: 5px 5px 0 #2E90D9; background: #E3F3FF; }
+.mcard.matched.p2 { border-color: #FF8C2B; box-shadow: 5px 5px 0 #FF8C2B; background: #FFE9D6; }
 .mcard .pic { font-size: clamp(2.6rem, 9vw, 4.2rem); }
 .mcard .art { width: clamp(70px, 18vw, 120px); height: auto; }
 @keyframes m-flip { 0% { transform: scaleX(1); } 50% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
@@ -1795,8 +1808,9 @@ function addStar(btn){
 
 /* ---------- wiring ---------- */
 /* ---------- match: a memory game. Cards start face down; flip two to find the same picture. ---------- */
-const match = { cards: [], open: [], lock: false, pairs: 3, found: 0 };
+const match = { cards: [], open: [], lock: false, pairs: 3, found: 0, players: 1, turn: 1, scores: [0, 0] };
 try { const p = +localStorage.getItem('lw-pairs'); if ([3, 4, 6].includes(p)) match.pairs = p; } catch(e) {}
+try { const mp = +localStorage.getItem('lw-mplayers'); if (mp === 1 || mp === 2) match.players = mp; } catch(e) {}
 function newMatch(){
   const words = topic().words;
   // pick words that look and sound different in the languages being played (never two grandmas)
@@ -1805,8 +1819,9 @@ function newMatch(){
     if (pick.length === match.pairs) break;
     if (!pick.some(p => active().some(l => p[l].w === w[l].w))) pick.push(w);
   }
-  match.cards = shuffle([...pick, ...pick]).map(w => ({ w, up: false, done: false }));
+  match.cards = shuffle([...pick, ...pick]).map(w => ({ w, up: false, done: false, owner: 0 }));
   match.open = []; match.lock = false; match.found = 0;
+  match.turn = 1; match.scores = [0, 0];
   renderMatch();
   placeMatch();
 }
@@ -1815,8 +1830,8 @@ function fitMatch(){
   const grid = stage.querySelector('.mgrid'); if (!grid) return;
   const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
   const rows = Math.ceil(match.cards.length / cols), gap = parseFloat(getComputedStyle(grid).rowGap) || 10;
-  const bar = stage.querySelector('.match-bar');
-  const avail = innerHeight - $('#topbar').offsetHeight - (bar ? bar.offsetHeight : 0) - 46;
+  const bar = stage.querySelector('.match-bar'), mp = stage.querySelector('.mp-bar');
+  const avail = innerHeight - $('#topbar').offsetHeight - (bar ? bar.offsetHeight : 0) - (mp ? mp.offsetHeight + 12 : 0) - 46;
   const h = Math.min(230, Math.floor((avail - gap * (rows - 1)) / rows));
   grid.classList.toggle('fit', h >= 72); // very short screens (landscape phones) keep normal cards and may scroll
   grid.style.setProperty('--mh', h + 'px');
@@ -1829,22 +1844,45 @@ function placeMatch(){
   });
 }
 addEventListener('resize', () => { if (state.mode === 'match') fitMatch(); });
+function matchCheerHTML(){
+  if (match.players === 2) {
+    const [s1, s2] = match.scores;
+    if (s1 > s2) return `<span class="t-en">🏆 Player 1 Wins! (${s1} - ${s2})</span>`;
+    if (s2 > s1) return `<span class="t-en">🏆 Player 2 Wins! (${s2} - ${s1})</span>`;
+    return `<span class="t-en">🤝 Tie! (${s1} - ${s2})</span>`;
+  }
+  return active().map(l => `<span class="t-${l}">${LANGS[l].cheers[0]}</span>`).join('');
+}
+function updateMatchPlayers(){
+  const p1 = stage.querySelector('.mp-pill.p1'), p2 = stage.querySelector('.mp-pill.p2');
+  if (!p1 || !p2) return;
+  p1.classList.toggle('active', match.turn === 1);
+  p2.classList.toggle('active', match.turn === 2);
+  p1.querySelector('.mp-sc').textContent = match.scores[0];
+  p2.querySelector('.mp-sc').textContent = match.scores[1];
+}
 function renderMatch(){
-  const words = topic().words, n = match.cards.length / 2;
+  const n = match.cards.length / 2;
   const allDone = match.found === n;
   setStage(`
     <div class="match">
       <div class="row match-bar">
         <span class="label">Pairs</span>
         ${[3, 4, 6].map(p => `<button class="chip" data-pairs="${p}" aria-pressed="${p === match.pairs}">${p}</button>`).join('')}
+        <button class="chip" data-mplayers="1" aria-pressed="${match.players === 1}">${emo('👤')} 1P</button>
+        <button class="chip" data-mplayers="2" aria-pressed="${match.players === 2}">${emo('👥')} 2P</button>
         <button class="chip again2" id="match-new">↻ ${label('again2')}</button>
       </div>
+      ${match.players === 2 ? `<div class="mp-bar">
+        <div class="mp-pill p1 ${match.turn === 1 ? 'active' : ''}"><span>🔵 Player 1</span><span class="mp-sc">${match.scores[0]}</span></div>
+        <div class="mp-pill p2 ${match.turn === 2 ? 'active' : ''}"><span>🟠 Player 2</span><span class="mp-sc">${match.scores[1]}</span></div>
+      </div>` : ''}
       <div class="mgrid p${n}">
-        ${match.cards.map((c, i) => `<button class="tile mcard ${c.up || c.done ? 'up' : ''} ${c.done ? 'matched' : ''}" data-c="${i}" aria-label="${c.up || c.done ? c.w.en.w : 'card'}">
+        ${match.cards.map((c, i) => `<button class="tile mcard ${c.up || c.done ? 'up' : ''} ${c.done ? 'matched' + (c.owner ? ' p' + c.owner : '') : ''}" data-c="${i}" aria-label="${c.up || c.done ? c.w.en.w : 'card'}">
           <span class="m-back" aria-hidden="true">${emo('⭐')}</span>
           <span class="m-front">${picHTML(c.w)}</span></button>`).join('')}
       </div>
-      <div class="cheer" id="cheer" aria-live="polite">${allDone ? active().map(l => `<span class="t-${l}">${LANGS[l].cheers[0]}</span>`).join('') : ''}</div>
+      <div class="cheer" id="cheer" aria-live="polite">${allDone ? matchCheerHTML() : ''}</div>
     </div>`);
   fitMatch();
 }
@@ -1857,13 +1895,18 @@ function flipCard(btn){
   if (match.open.length < 2) { sayWord(c.w); return; }
   const [a, b] = match.open; match.open = [];
   if (a.w === b.w) {
-    a.done = b.done = true; match.found++;
+    const who = match.players === 2 ? match.turn : 0;
+    a.done = b.done = true; a.owner = b.owner = who; match.found++;
+    if (who) { match.scores[who - 1]++; updateMatchPlayers(); }
     const k = Math.floor(Math.random() * 4);
-    stage.querySelectorAll('.mcard').forEach(el => { if (match.cards[+el.dataset.c].done) el.classList.add('matched'); });
+    stage.querySelectorAll('.mcard').forEach(el => {
+      const mc = match.cards[+el.dataset.c];
+      if (mc.done) { el.classList.add('matched'); if (mc.owner) el.classList.add('p' + mc.owner); }
+    });
     addStar(btn); cheerAnim(btn);
     say(active().flatMap(l => [[b.w[l].w, l], [LANGS[l].cheers[k], l]]));
     if (match.found === match.cards.length / 2) setTimeout(() => {
-      $('#cheer').innerHTML = active().map(l => `<span class="t-${l}">${LANGS[l].cheers[0]}</span>`).join('');
+      $('#cheer').innerHTML = matchCheerHTML();
       stage.querySelectorAll('.mcard').forEach(el => { el.classList.remove('talking'); void el.offsetWidth; el.classList.add('talking'); });
     }, 600);
   } else {
@@ -1871,6 +1914,7 @@ function flipCard(btn){
     match.lock = true; // gently turn both back over; no "wrong" sound
     setTimeout(() => {
       a.up = b.up = false; match.lock = false;
+      if (match.players === 2) { match.turn = match.turn === 1 ? 2 : 1; updateMatchPlayers(); }
       stage.querySelectorAll('.mcard').forEach(el => { const c = match.cards[+el.dataset.c]; if (!c.up && !c.done && el.classList.contains('up')) { el.classList.remove('up'); el.classList.add('flip'); setTimeout(() => el.classList.remove('flip'), 400); el.setAttribute('aria-label', 'card'); } });
     }, 1300);
   }
@@ -1985,6 +2029,8 @@ function handleStageTap(target){
   const card = target.closest('.mcard'); if (card) return flipCard(card);
   const pairs = target.closest('[data-pairs]');
   if (pairs) { match.pairs = +pairs.dataset.pairs; try { localStorage.setItem('lw-pairs', match.pairs); } catch(err) {} return newMatch(); }
+  const mp = target.closest('[data-mplayers]');
+  if (mp) { match.players = +mp.dataset.mplayers; try { localStorage.setItem('lw-mplayers', match.players); } catch(err) {} return newMatch(); }
   if (target.closest('#match-new')) return newMatch();
   if (target.closest('.lcard')) return; // 連一連 handles its own taps and drags
   const tile = target.closest('.tile:not(.choice)');
