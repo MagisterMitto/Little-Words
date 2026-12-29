@@ -261,13 +261,14 @@ button.stars { cursor: pointer; color: var(--ink); background: #FFF2C7; }
 
 /* ---- match game ---- */
 .match { display: flex; flex-direction: column; gap: 14px; }
-.match-bar { flex-wrap: wrap; gap: 6px; }
+.match-bar { flex-wrap: nowrap; gap: 6px; }
+.match-bar .chip { white-space: nowrap; }
 .match-bar .again2 { margin-left: auto; background: var(--leaf); color: var(--ink); }
-.mp-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mp-bar { display: flex; justify-content: center; flex-wrap: nowrap; gap: 10px; }
 .mp-pill {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 8px 14px; border-radius: 16px; border: 3px solid var(--ink);
-  background: #fff; font-weight: 800; font-size: clamp(.95rem, 2.8vw, 1.15rem);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 6px 14px; border-radius: 16px; border: 3px solid var(--ink);
+  background: #fff; font-weight: 800; font-size: clamp(.9rem, 2.8vw, 1.1rem);
   opacity: .62; transition: transform .15s, opacity .15s, box-shadow .15s;
 }
 .mp-pill.active { opacity: 1; transform: translateY(-2px); box-shadow: 0 5px 0 var(--ink); }
@@ -280,7 +281,7 @@ button.stars { cursor: pointer; color: var(--ink); background: #FFF2C7; }
 .mcard { min-height: clamp(130px, 24vw, 210px); padding: 10px 6px; }
 /* Match board is "locked": all cards fit on screen under the top bar, and swiping on it does not scroll the page */
 .mgrid { touch-action: none; overscroll-behavior: contain; }
-@media (max-width: 600px) { .match-bar .again2 span + span { display: none; } .match-bar .chip { padding: 4px 10px; font-size: .92rem; } .mp-pill { padding: 6px 10px; } }
+@media (max-width: 600px) { .match-bar { gap: 4px; } .match-bar .label { font-size: clamp(.72rem, 2.7vw, .92rem); } .match-bar .again2 span + span { display: none; } .match-bar .chip { padding: 4px clamp(5px, 1.8vw, 10px); font-size: clamp(.74rem, 2.9vw, .92rem); box-shadow: 2px 2px 0 var(--ink); } .match-bar .chip .emo { display: none; } .mp-pill { padding: 5px 12px; } }
 .mgrid.fit .mcard { min-height: 0; height: var(--mh); padding: 4px; overflow: hidden; }
 .mgrid.fit .mcard .pic { font-size: calc(var(--mh) * .34); }
 .mgrid.fit .mcard .art { width: calc(var(--mh) * .5); }
@@ -315,7 +316,9 @@ button.stars { cursor: pointer; color: var(--ink); background: #FFF2C7; }
 .lcard .pic { font-size: clamp(3rem, 10vw, 5rem); }
 .lcard .art { width: clamp(72px, 18vw, 130px); height: auto; }
 .mcard .wd .w { font-size: clamp(.75rem, 2.8vw, 1.15rem); }
-.lcard .wd .w { font-size: clamp(.95rem, 4vw, 1.9rem); }
+.lcard .wd .w { font-size: clamp(1.25rem, 5.2vw, 2.35rem); }
+.lcard .solo .wd .w { font-size: clamp(1.5rem, 6.2vw, 2.7rem); }
+.lcard .wd .r { font-size: clamp(.82rem, 2.2vw, 1rem); }
 .lcard .blob { width: clamp(3.4rem, 11vw, 5.4rem); }
 .lcard .num-pic .cnt, .lcard .num-pic .frames { display: none; }
 .lcard .knob { position: absolute; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: #FF8C2B; border: 3px solid var(--ink); z-index: 3; }
@@ -756,11 +759,11 @@ const TOPICS = [
     ['🐕','dog','狗','gǒu','いぬ','inu','강아지','gangaji','狗','káu'],
     ['🐟','fish','鱼','yú','さかな','sakana','물고기','mulgogi','魚','hî'],
     ['🐦','bird','鸟','niǎo','とり','tori','새','sae','鳥仔','tsiáu-á'],
-    ['🐇','rabbit','兔子','tùzi','うさぎ','usagi','토끼','tokki','兔仔','thòo-á'],
+    ['🐇','rabbit','兔子','tùzǐ','うさぎ','usagi','토끼','tokki','兔仔','thòo-á'],
     ['🐘','elephant','大象','dàxiàng','ぞう','zō','코끼리','kokkiri','象','tshiūnn'],
-    ['🐒','monkey','猴子','hóuzi','さる','saru','원숭이','wonsungi','猴','kâu'],
+    ['🐒','monkey','猴子','hóuzǐ','さる','saru','원숭이','wonsungi','猴','kâu'],
     ['🐼','panda','熊猫','xióngmāo','パンダ','panda','판다','panda','熊貓','hîm-niau'],
-    ['🦁','lion','狮子','shīzi','ライオン','raion','사자','saja','獅','sai'],
+    ['🦁','lion','狮子','shīzǐ','ライオン','raion','사자','saja','獅','sai'],
     ['🐅','tiger','老虎','lǎohǔ','とら','tora','호랑이','horangi','虎','hóo'],
     ['🐻','bear','熊','xióng','くま','kuma','곰','gom','熊','hîm'],
     ['🦒','giraffe','长颈鹿','chángjǐnglù','きりん','kirin','기린','girin','長頷鹿','tn̂g-ām-lo̍k'],
@@ -769,7 +772,7 @@ const TOPICS = [
     ['🐑','sheep','羊','yáng','ひつじ','hitsuji','양','yang','羊','iûnn'],
     ['🐎','horse','马','mǎ','うま','uma','말','mal','馬','bé'],
     ['🐓','chicken','鸡','jī','にわとり','niwatori','닭','dak','雞','ke'],
-    ['🦆','duck','鸭子','yāzi','あひる','ahiru','오리','ori','鴨','ah'],
+    ['🦆','duck','鸭子','yāzǐ','あひる','ahiru','오리','ori','鴨','ah'],
     ['🐸','frog','青蛙','qīngwā','かえる','kaeru','개구리','gaeguri','水雞','tsuí-ke'],
     ['🐢','turtle','乌龟','wūguī','かめ','kame','거북이','geobugi','龜','ku']]},
   { id:'fruit', icon:'🍓', name:{en:'Fruit',zh:'水果',ja:'くだもの',ko:'과일',tw:'果子'}, rows:[
@@ -779,15 +782,15 @@ const TOPICS = [
     ['🍉','watermelon','西瓜','xīguā','すいか','suika','수박','subak','西瓜','si-kue'],
     ['🍓','strawberry','草莓','cǎoméi','いちご','ichigo','딸기','ttalgi','草莓','tsháu-m̂'],
     ['🍊','orange','橙','chéng','オレンジ','orenji','오렌지','orenji','柑仔','kam-á'],
-    ['🍐','pear','梨子','lízi','なし','nashi','배','bae','梨仔','lâi-á'],
-    ['🍑','peach','桃子','táozi','もも','momo','복숭아','boksunga','桃仔','thô-á'],
+    ['🍐','pear','梨子','lízǐ','なし','nashi','배','bae','梨仔','lâi-á'],
+    ['🍑','peach','桃子','táozǐ','もも','momo','복숭아','boksunga','桃仔','thô-á'],
     ['🍒','cherries','樱桃','yīngtáo','さくらんぼ','sakuranbo','체리','cheri','櫻桃','ing-thô'],
     ['🍍','pineapple','黄梨','huánglí','パイナップル','painappuru','파인애플','painaepeul','王梨','ông-lâi'],
     ['🥭','mango','芒果','mángguǒ','マンゴー','mangō','망고','manggo','檨仔','suāinn-á'],
     ['🥝','kiwi','奇异果','qíyìguǒ','キウイ','kiui','키위','kiwi','奇異果','kî-ī-kó'],
     ['🍋','lemon','柠檬','níngméng','レモン','remon','레몬','remon','檸檬','lê-bóng'],
     ['🍈','melon','哈密瓜','hāmìguā','メロン','meron','멜론','mellon','香瓜','hiunn-kue'],
-    ['🥥','coconut','椰子','yēzi','ココナッツ','kokonattsu','코코넛','kokoneot','椰子','iâ-tsí'],
+    ['🥥','coconut','椰子','yēzǐ','ココナッツ','kokonattsu','코코넛','kokoneot','椰子','iâ-tsí'],
     ['🫐','blueberries','蓝莓','lánméi','ブルーベリー','burūberī','블루베리','beulluberi','藍莓','nâ-m̂'],
     ['🥑','avocado','牛油果','niúyóuguǒ','アボカド','abokado','아보카도','abokado','酪梨','lo̍k-lâi']]},
   { id:'veg', icon:'🥕', name:{en:'Vegetables',zh:'蔬菜',ja:'やさい',ko:'채소',tw:'菜蔬'}, rows:[
@@ -796,7 +799,7 @@ const TOPICS = [
     ['🌽','corn','玉米','yùmǐ','とうもろこし','tōmorokoshi','옥수수','oksusu','番麥','huan-be̍h'],
     ['🍅','tomato','番茄','fānqié','トマト','tomato','토마토','tomato','柑仔蜜','kam-á-bi̍t'],
     ['🥔','potato','马铃薯','mǎlíngshǔ','じゃがいも','jagaimo','감자','gamja','馬鈴薯','má-lîng-tsî'],
-    ['🍆','eggplant','茄子','qiézi','なす','nasu','가지','gaji','茄','kiô'],
+    ['🍆','eggplant','茄子','qiézǐ','なす','nasu','가지','gaji','茄','kiô'],
     ['🥒','cucumber','黄瓜','huángguā','きゅうり','kyūri','오이','oi','刺瓜仔','tshì-kue-á'],
     ['🌶️','chili','辣椒','làjiāo','とうがらし','tōgarashi','고추','gochu','番薑仔','huan-kiunn-á'],
     ['🫑','green pepper','青椒','qīngjiāo','ピーマン','pīman','피망','pimang','大同仔','tāi-tông-á'],
@@ -808,9 +811,9 @@ const TOPICS = [
     ['🍠','sweet potato','地瓜','dìguā','さつまいも','satsumaimo','고구마','goguma','番薯','han-tsî'],
     ['🫚','ginger','姜','jiāng','しょうが','shōga','생강','saenggang','薑','kiunn'],
     ['🎃','pumpkin','南瓜','nánguā','かぼちゃ','kabocha','호박','hobak','金瓜','kim-kue'],
-    ['🫘','beans','豆子','dòuzi','まめ','mame','콩','kong','豆仔','tāu-á'],
+    ['🫘','beans','豆子','dòuzǐ','まめ','mame','콩','kong','豆仔','tāu-á'],
     ['🥜','peanuts','花生','huāshēng','ピーナッツ','pīnattsu','땅콩','ttangkong','塗豆','thôo-tāu'],
-    ['🌰','chestnut','栗子','lìzi','くり','kuri','밤','bam','栗子','la̍t-tsí']]},
+    ['🌰','chestnut','栗子','lìzǐ','くり','kuri','밤','bam','栗子','la̍t-tsí']]},
   { id:'food', icon:'🍕', name:{en:'Food',zh:'食物',ja:'たべもの',ko:'음식',tw:'食物'}, rows:[
     ['🍞','bread','面包','miànbāo','パン','pan','빵','ppang','麭','pháng'],
     ['🍕','pizza','披萨','pīsà','ピザ','piza','피자','pija','披薩','phi-sat'],
@@ -915,7 +918,7 @@ const TOPICS = [
   { id:'body', icon:'🖐️', name:{en:'My body',zh:'身体',ja:'からだ',ko:'몸',tw:'身軀'}, rows:[
     ['svg:b-eyes','eyes','眼睛','yǎnjing','め','me','눈','nun','目睭','ba̍k-tsiu'],
     ['svg:b-ear','ear','耳朵','ěrduo','みみ','mimi','귀','gwi','耳仔','hīnn-á'],
-    ['svg:b-nose','nose','鼻子','bízi','はな','hana','코','ko','鼻仔','phīnn-á'],
+    ['svg:b-nose','nose','鼻子','bízǐ','はな','hana','코','ko','鼻仔','phīnn-á'],
     ['svg:b-mouth','mouth','嘴巴','zuǐba','くち','kuchi','입','ip','喙','tshuì'],
     ['svg:b-tooth','tooth','牙齿','yáchǐ','は','ha','이','i','喙齒','tshuì-khí'],
     ['svg:b-tongue','tongue','舌头','shétou','した','shita','혀','hyeo','舌','tsi̍h'],
@@ -977,7 +980,7 @@ const TOPICS = [
     ['⛰️','mountain','山','shān','やま','yama','산','san','山','suann'],
     ['🌊','sea','海','hǎi','うみ','umi','바다','bada','海','hái'],
     ['🏞️','river','河','hé','かわ','kawa','강','gang','溪仔','khe-á'],
-    ['🍃','leaf','叶子','yèzi','はっぱ','happa','나뭇잎','namunnip','葉仔','hio̍h-á'],
+    ['🍃','leaf','叶子','yèzǐ','はっぱ','happa','나뭇잎','namunnip','葉仔','hio̍h-á'],
     ['🌱','grass','草','cǎo','くさ','kusa','풀','pul','草','tsháu'],
     ['🪨','rock','石头','shítou','いし','ishi','돌','dol','石頭','tsio̍h-thâu'],
     ['⚡','lightning','闪电','shǎndiàn','かみなり','kaminari','번개','beongae','爍爁','sih-nah'],
@@ -1490,6 +1493,25 @@ document.addEventListener('keydown', () => MUSIC.wake());
 let currentAudio = null;
 let sayToken = 0;
 let clipCtx = null, clipNodes = [];
+function playCorrectSfx(){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    if (!clipCtx) clipCtx = new AC();
+    if (clipCtx.state === 'suspended') clipCtx.resume().catch(() => {});
+    const now = clipCtx.currentTime;
+    [783.99, 1046.5, 1318.51].forEach((freq, idx) => {
+      const osc = clipCtx.createOscillator(), gain = clipCtx.createGain();
+      osc.type = 'sine';
+      const t = now + idx * 0.065;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.13, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      osc.connect(gain).connect(clipCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.24);
+    });
+  } catch(e) {}
+}
 function stopAll(){
   MUSIC.duck(false);
   sayToken++;
@@ -1778,6 +1800,7 @@ function onChoice(btn){
   if (w === state.target){
     state.solved = true;
     btn.classList.add('right'); cheerAnim(btn);
+    playCorrectSfx();
     const k = Math.floor(Math.random()*4);
     $('#cheer').innerHTML = active().map(l => `<span class="t-${l}">${LANGS[l].cheers[k]}</span>`).join('');
     say(active().flatMap(l => [[LANGS[l].cheers[k], l], [w[l].w, l]]));
@@ -1904,6 +1927,7 @@ function flipCard(btn){
       if (mc.done) { el.classList.add('matched'); if (mc.owner) el.classList.add('p' + mc.owner); }
     });
     addStar(btn); cheerAnim(btn);
+    playCorrectSfx();
     say(active().flatMap(l => [[b.w[l].w, l], [LANGS[l].cheers[k], l]]));
     if (match.found === match.cards.length / 2) setTimeout(() => {
       $('#cheer').innerHTML = matchCheerHTML();
@@ -1975,6 +1999,7 @@ function tryLink(a, b){
     link.done.add(w); link.sel = null;
     L.classList.add('matched'); R.classList.add('matched'); L.classList.remove('sel'); R.classList.remove('sel');
     drawLinks(); addStar(R); cheerAnim(L);
+    playCorrectSfx();
     const k = Math.floor(Math.random() * 4);
     say(active().flatMap(l => [[w[l].w, l], [LANGS[l].cheers[k], l]]));
     if (link.done.size === link.left.length) setTimeout(() => {
