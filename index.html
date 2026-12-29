@@ -2358,7 +2358,7 @@ if ('serviceWorker' in navigator) {
   }).catch(() => {});
 }
 (() => {
-  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.navigator.standalone === true;
   let dismissed = false;
   try { dismissed = localStorage.getItem('lw-install-dismissed') === '1'; } catch(e) {}
   if (isStandalone || dismissed) return;
