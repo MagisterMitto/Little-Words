@@ -2154,17 +2154,15 @@ document.querySelectorAll('[data-voice]').forEach(b => {
 
 /* ---------- full screen ---------- */
 const root = document.documentElement;
-const isMobileStandalone = (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.navigator.standalone === true) && (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
-const fsSupported = !isMobileStandalone && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(root.requestFullscreen || root.webkitRequestFullscreen);
+const isMobileStandalone = (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) && (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+const fsSupported = !isMobileStandalone && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled || root.requestFullscreen || root.webkitRequestFullscreen) && !!(root.requestFullscreen || root.webkitRequestFullscreen);
 const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 function enterFs(){
   try {
-    const fn = root.requestFullscreen || root.webkitRequestFullscreen;
-    if (!fn) return;
-    const r = fn.call(root, { navigationUI:'hide' });
-    if (r && r.catch) r.catch(() => { try { fn.call(root); } catch(e) {} });
+    const r = root.requestFullscreen ? root.requestFullscreen() : (root.webkitRequestFullscreen && root.webkitRequestFullscreen());
+    if (r && r.catch) r.catch(() => { try { if (root.webkitRequestFullscreen) root.webkitRequestFullscreen(); } catch(e) {} });
   } catch(e) {
-    try { const fn = root.requestFullscreen || root.webkitRequestFullscreen; if (fn) fn.call(root); } catch(err) {}
+    try { if (root.webkitRequestFullscreen) root.webkitRequestFullscreen(); } catch(err) {}
   }
 }
 function exitFs(){
